@@ -25,7 +25,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh api repos/${{ github.repository }}/contents/FrameLoop-1.9.1.apk -f ref=release-assets -H 'Accept: application/vnd.github.raw+json' > FrameLoop-1.9.1.apk
+          gh api repos/${{ github.repository }}/contents/FrameLoop-1.9.1.apk -f ref=release-assets -H 'Accept: application/vnd.github+json' --jq .content | base64 --decode > FrameLoop-1.9.1.apk
           echo '5ef881a2452483438442d1d6f27140765b43f9a10cf56f2394176f7992a756a1  FrameLoop-1.9.1.apk' | sha256sum -c -
       - name: Create release and upload APK
         env:
