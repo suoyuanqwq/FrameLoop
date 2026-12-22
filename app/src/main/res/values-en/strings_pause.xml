@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pause_action_pause">Pause recording</string>
+    <string name="pause_action_resume">Resume recording</string>
+    <string name="pause_state_pausing">Pausing…</string>
+    <string name="pause_state_paused">Recording paused</string>
+    <string name="pause_state_resuming">Resuming…</string>
+    <string name="pause_resume_retry">No new video frame was received. Return to your app and try Resume again.</string>
+</resources>

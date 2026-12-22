@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="steady_screen">#F2F4F7</color>
+    <color name="steady_surface">#FFFFFF</color>
+    <color name="steady_outline">#DFE4EB</color>
+    <color name="steady_text">#181A20</color>
+    <color name="steady_muted">#515968</color>
+    <color name="steady_accent">#075FE4</color>
+    <color name="steady_on_accent">#FFFFFF</color>
+    <color name="steady_danger">#AB2338</color>
+    <color name="steady_on_danger">#FFFFFF</color>
+    <color name="steady_button_disabled">#E4E8EF</color>
+    <color name="steady_on_button_disabled">#5D6574</color>
+    <color name="steady_status_surface">#FFFFFF</color>
+    <color name="steady_control">#F1F4F8</color>
+    <color name="steady_selected">#E4EEFF</color>
+    <color name="steady_ripple">#25075FE4</color>
+</resources>

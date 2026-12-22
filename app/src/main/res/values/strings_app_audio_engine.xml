@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_audio_recording">正在录制所选应用的声音</string>
+    <string name="app_audio_saving">正在保存录音…</string>
+    <string name="app_audio_saved">录音已保存</string>
+    <string name="app_audio_partial">已保存能读取的录音。%1$s</string>
+    <string name="app_audio_recovered">录音留在 FrameLoop 中。请使用「分享录音」取出。</string>
+    <string name="app_audio_recovered_partial">已在 FrameLoop 中保留可读取的录音，可通过分享取出。%1$s</string>
+    <string name="app_audio_result_detail">%1$s\n%2$s</string>
+    <string name="app_audio_no_signal">未检测到非静音音频。请确认所选应用正在播放，且允许录制其声音。</string>
+    <string name="app_audio_no_samples">未获取到可保存的录音。</string>
+    <string name="app_audio_input_failed">无法捕获所选应用的播放声音。</string>
+    <string name="app_audio_capture_failed">录音遇到问题，请确认所选应用允许捕获其声音。</string>
+    <string name="app_audio_bad_sample">音频编码器返回了无效数据。</string>
+    <string name="app_audio_encoder_timeout">音频编码器未能及时结束。</string>
+    <string name="app_audio_output_stage">无法创建录音暂存文件。</string>
+    <string name="app_audio_output_create">无法创建音频文件。</string>
+    <string name="app_audio_output_open">无法打开音频文件。</string>
+    <string name="app_audio_output_publish">无法发布录音文件。</string>
+    <string name="app_audio_output_move">无法将录音移入恢复目录。</string>
+    <string name="app_audio_output_export">无法保存到自定义文件夹。</string>
+    <string name="app_audio_output_unreadable">录音文件中没有可读取的 AAC 音轨。</string>
+</resources>

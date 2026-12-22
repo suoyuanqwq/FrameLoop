@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_audio_recording">Recording audio from the selected app</string>
+    <string name="app_audio_saving">Saving audio…</string>
+    <string name="app_audio_saved">Audio recording saved</string>
+    <string name="app_audio_partial">The readable portion was saved. %1$s</string>
+    <string name="app_audio_recovered">Audio was kept in FrameLoop. Use Share recording to export it.</string>
+    <string name="app_audio_recovered_partial">The readable portion was kept in FrameLoop and can be shared. %1$s</string>
+    <string name="app_audio_result_detail">%1$s\n%2$s</string>
+    <string name="app_audio_no_signal">The recording appears silent. Check that the selected app is playing audio and allows capture.</string>
+    <string name="app_audio_no_samples">There was no audio data to save.</string>
+    <string name="app_audio_input_failed">Could not capture playback from the selected app.</string>
+    <string name="app_audio_capture_failed">Audio recording encountered a problem. Check that the selected app allows playback capture.</string>
+    <string name="app_audio_bad_sample">The audio encoder returned invalid data.</string>
+    <string name="app_audio_encoder_timeout">The audio encoder did not finish in time.</string>
+    <string name="app_audio_output_stage">Could not create a temporary audio file.</string>
+    <string name="app_audio_output_create">Could not create the audio file.</string>
+    <string name="app_audio_output_open">Could not open the audio file.</string>
+    <string name="app_audio_output_publish">Could not publish the audio recording.</string>
+    <string name="app_audio_output_move">Could not move the recording to the recovery folder.</string>
+    <string name="app_audio_output_export">Could not save audio to the custom folder.</string>
+    <string name="app_audio_output_unreadable">The audio file does not contain a readable AAC track.</string>
+</resources>

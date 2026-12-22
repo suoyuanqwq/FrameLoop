@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pause_action_pause">暂停录制</string>
+    <string name="pause_action_resume">继续录制</string>
+    <string name="pause_state_pausing">正在暂停…</string>
+    <string name="pause_state_paused">录制已暂停</string>
+    <string name="pause_state_resuming">正在继续…</string>
+    <string name="pause_resume_retry">暂时没收到新的游戏画面，仍处于暂停；切回游戏后可再点继续</string>
+</resources>

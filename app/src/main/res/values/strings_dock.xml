@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_tab_hint">%1$s · 悬浮球已收起，点击展开</string>
+</resources>

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steady_name">FrameLoop Screen Recorder</string>
+    <string name="intro">Screen recorder</string>
+    <string name="language_title">Language</string>
+    <string name="language_cn">简体中文</string>
+    <string name="language_en">English</string>
+    <string name="quality_section">Quality presets</string>
+    <string name="quality_economy">Compact</string>
+    <string name="quality_balanced">Balanced</string>
+    <string name="quality_high">High</string>
+    <string name="quality_economy_caption">720p · 30 FPS</string>
+    <string name="quality_balanced_caption">1080p · 30 FPS</string>
+    <string name="quality_high_caption">1080p · 60 FPS</string>
+    <string name="quality_bitrate_value">Target bitrate: %1$s Mbps</string>
+    <string name="quality_bitrate_invalid">Check the bitrate in advanced settings.</string>
+    <string name="quality_note">Sets resolution, frame rate, and bitrate without changing audio.</string>
+    <string name="common_section">Custom quality</string>
+    <string name="notification_section">Recording notifications (optional)</string>
+    <string name="size_label">Resolution</string>
+    <string name="width_label">Width (px)</string>
+    <string name="height_label">Height (px)</string>
+    <string name="dimension_hint">64–7680</string>
+    <string name="width_note">Fixed canvas width.</string>
+    <string name="height_note">Fixed canvas height.</string>
+    <string name="size_estimate">Approx. %1$d × %2$d px</string>
+    <string name="size_custom">Fixed canvas: %1$d × %2$d px</string>
+    <string name="size_custom_missing">Enter a valid width and height.</string>
+    <string name="rotation_note">Presets keep the screen aspect ratio. If you rotate while recording, the picture scales to fit, with borders if needed.</string>
+    <string name="rotation_custom_note">The output size stays fixed. The image scales without stretching, with borders if needed.</string>
+    <string name="fps_label">Target frame rate</string>
+    <string name="fps_30">30 FPS</string>
+    <string name="fps_60">60 FPS</string>
+    <string name="fps_custom">Custom</string>
+    <string name="fps_custom_label">Custom frame rate (FPS)</string>
+    <string name="fps_hint">1–120</string>
+    <string name="fps_note">Higher frame rates look smoother. Actual FPS depends on the device and screen updates.</string>
+    <string name="advanced_expand">Video settings +</string>
+    <string name="advanced_collapse">Video settings −</string>
+    <string name="advanced_note">Resolution, frame rate, bitrate, codec, and compatibility</string>
+    <string name="bitrate_label">Video bitrate (Mbps)</string>
+    <string name="bitrate_hint">0.5–160.0</string>
+    <string name="bitrate_economy">Low</string>
+    <string name="bitrate_recommended">Best fit</string>
+    <string name="bitrate_high">High</string>
+    <string name="bitrate_amount">%1$s Mbps</string>
+    <string name="bitrate_placeholder">—</string>
+    <string name="bitrate_note">Suggestions depend on resolution, frame rate, and codec. Tap one to apply it.</string>
+    <string name="bitrate_note_unavailable">Enter a valid width, height, and frame rate to see suggestions.</string>
+    <string name="storage_estimate">About %1$s MB/min (video only)</string>
+    <string name="storage_unavailable">Enter a valid video bitrate to estimate file size.</string>
+    <string name="codec_label">Video codec</string>
+    <string name="codec_note">H.264 is more widely supported. H.265 usually keeps the same quality at a lower bitrate.</string>
+    <string name="rate_mode_label">Bitrate mode</string>
+    <string name="rate_mode_note">VBR adjusts bitrate to the scene. CBR tries to keep it steady.</string>
+    <string name="key_label">Keyframe interval (s)</string>
+    <string name="key_hint">1–10</string>
+    <string name="key_note">Shorter intervals make seeking easier but usually use more space.</string>
+    <string name="adaptive_label">Compatibility mode</string>
+    <string name="adaptive_note">On: Adjusts settings to what your device supports. Off: Keeps your settings and will not start if they are unsupported.</string>
+    <string name="audio_label">Audio</string>
+    <string name="audio_note">Audio needs permission. Some apps block capture of their audio.</string>
+    <string name="notification_note">Allow notifications to view or stop a recording from the notification shade. You can still record without them.</string>
+    <string name="overlay_title">Floating button</string>
+    <string name="overlay_note">Open the floating menu to start or stop recording over other apps.</string>
+    <string name="overlay_request_hint">Find FrameLoop in system settings and allow it to display over other apps.</string>
+    <string name="overlay_denied">Overlay permission is off. You can still stop recording in FrameLoop or from the notification.</string>
+    <string name="overlay_settings_failed">Could not open overlay settings. Grant FrameLoop permission in system settings, then try again.</string>
+    <string name="overlay_unavailable">Floating controls are unavailable. Stop in FrameLoop or from the notification.</string>
+    <string name="overlay_stop">Stop</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="open_last">Open last recording</string>
+    <string name="share_last">Share</string>
+    <string name="share_title">Share last recording</string>
+    <string name="open_unavailable">No app can open the video, or the file is no longer accessible.</string>
+    <string name="share_unavailable">Could not share the video. The file may no longer be available.</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="waiting_button">Waiting…</string>
+    <string name="starting_button">Preparing…</string>
+    <string name="stopping_button">Saving…</string>
+    <string name="state_idle">Ready to record</string>
+    <string name="state_idle_message">Confirm screen sharing to start.</string>
+    <string name="state_starting">Preparing to record</string>
+    <string name="state_recording">Recording</string>
+    <string name="state_stopping">Saving</string>
+    <string name="state_saved">Recording saved</string>
+    <string name="state_error">Recording error</string>
+    <string name="state_wait_capture">Waiting for screen sharing</string>
+    <string name="state_wait_permission">Waiting for system permission</string>
+    <string name="error_dimension">Enter whole pixels from 64 to 7680.</string>
+    <string name="error_preset_size">This aspect ratio is out of range. Set a custom width and height.</string>
+    <string name="error_fps">Enter a whole frame rate from 1 to 120.</string>
+    <string name="error_bitrate">Enter 0.5–160.0 Mbps with at most one decimal place.</string>
+    <string name="error_key">Enter a whole number of seconds from 1 to 10.</string>
+    <string name="error_config">Invalid recording settings. Check them and try again.</string>
+    <string name="audio_denied_mic">Microphone permission was denied. Try again, grant it in Settings, or record without audio.</string>
+    <string name="audio_denied_playback">Audio permission was denied. Try again, grant it in Settings, or record without audio.</string>
+    <string name="notification_denied">Notifications are off. You can still record and return here to stop.</string>
+    <string name="notification_request_failed">Could not request notification permission. You can still record.</string>
+    <string name="capture_unavailable">Could not open the screen sharing prompt. Try again.</string>
+    <string name="capture_cancelled">Screen sharing was not allowed. Recording did not start.</string>
+    <string name="start_already_busy">Another recording is active. Stop it first.</string>
+    <string name="start_failed">Could not start recording. Start screen sharing again from FrameLoop.</string>
+    <string name="stop_failed">Could not send the stop request. Try again.</string>
+    <string name="service_no_response">The recording service did not respond. Try again.</string>
+    <string name="notification_channel">Screen recording</string>
+    <string name="notification_channel_desc">Shows recording status and lets you stop recording</string>
+    <string name="notification_preparing">Preparing to record</string>
+    <string name="notification_recording">Recording your screen</string>
+    <string name="notification_saving">Saving MP4</string>
+    <string name="notification_stop">Stop recording</string>
+    <string name="service_foreground_denied">Android blocked foreground recording. Keep FrameLoop open, check permissions, and try again.</string>
+    <string name="service_start_failed">Could not start the recording service. Return to FrameLoop and try again.</string>
+    <string name="service_start_detail">Could not start the foreground recording service</string>
+    <string name="service_consent_missing">Screen sharing permission was not granted</string>
+    <string name="service_stopped_system">Android stopped the recording service</string>
+    <string name="stop_source_home">the home screen</string>
+    <string name="stop_source_floating">the floating menu</string>
+    <string name="stop_source_notification">the notification</string>
+    <string name="stop_manually">Stopped manually</string>
+    <string name="stop_from">Stopped from %1$s</string>
+    <string-array name="size_presets">
+        <item>Native</item>
+        <item>720p</item>
+        <item>1080p</item>
+        <item>1440p</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="video_codecs">
+        <item>H.264 (AVC)</item>
+        <item>H.265 (HEVC)</item>
+    </string-array>
+    <string-array name="rate_modes">
+        <item>VBR (variable)</item>
+        <item>CBR (constant)</item>
+    </string-array>
+    <string-array name="audio_sources">
+        <item>Mute</item>
+        <item>Mic</item>
+        <item>App audio</item>
+        <item>App + mic</item>
+        <item>Selected app only</item>
+    </string-array>
+    <string name="studio_eyebrow">Screen Recorder</string>
+    <string name="studio_audio_none">Video only</string>
+    <string name="studio_audio_mic">Voiceover</string>
+    <string name="studio_audio_app">Games or media</string>
+    <string name="studio_audio_mix">Game + voice</string>
+    <string name="studio_sound_tip">App and mic audio are mixed into one track. Only apps that allow capture are supported.</string>
+    <string name="studio_overlay_on">Tap the button for its menu. Drag it to either edge to tuck it away, then tap the tab to restore it.</string>
+    <string name="studio_overlay_failed">Could not show the floating button. Start recording from the home screen instead.</string>
+    <string name="studio_quality_summary">%1$s · %2$s FPS · %3$s Mbps</string>
+    <string name="audio_denied_mix">Audio permission was denied. Cannot record app and microphone audio together.</string>
+    <string name="save_location_title">Save location</string>
+    <string name="save_location_gallery">Gallery</string>
+    <string name="save_location_custom">Custom folder</string>
+    <string name="save_location_gallery_note">Default: system gallery · Movies/稳录</string>
+    <string name="save_location_custom_note">%1$s · The next recording will be saved here. Tap Custom folder to change it.</string>
+    <string name="save_location_picker_failed">Could not open the folder picker. Save location unchanged.</string>
+    <string name="save_location_permission_failed">Could not get read/write access to that folder. Save location unchanged.</string>
+    <string name="save_location_waiting">Waiting for folder selection</string>
+    <string name="capture_scope_title">Recording area</string>
+    <string name="capture_one_app">One app</string>
+    <string name="capture_full_display">Full screen</string>
+    <string name="capture_scope_app_note">In the Android prompt, choose a single app, then select the app or game. The floating button stays out of the recording.</string>
+    <string name="capture_scope_screen_note">Records the full screen. The floating button may appear in the video.</string>
+    <string name="capture_scope_legacy">Single-app recording requires Android 14 or later. This device can only record its full screen.</string>
+</resources>

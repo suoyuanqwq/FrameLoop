@@ -1,0 +1,11 @@
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
+
+// Install Gradle 8.9 and use JDK 17–21 for Android Studio/Gradle builds.
+// Keep module outputs outside the source tree (which may be on noexec storage).
+def checkoutId = UUID.nameUUIDFromBytes(rootDir.canonicalPath.getBytes('UTF-8'))
+def outputRoot = new File(gradle.gradleUserHomeDir, "steadyrec/${checkoutId}")
+allprojects {
+    layout.buildDirectory.set(new File(outputRoot, project == rootProject ? 'root' : project.name))
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_audio_target_required">请先在首页「声音」选择要录的应用。</string>
+    <string name="engine_source_target">仅指定应用的声音</string>
+    <string name="video_audio_target_caption">不录其他应用的声音</string>
+    <string name="video_audio_target_choose">选择录屏时要录声音的应用</string>
+    <string name="video_audio_target_selected">声音来源：%1$s（点此更换）</string>
+    <string name="video_audio_target_note">只录这里选的应用的声音，不录麦克风。若录单个应用，请在 Android 授权弹窗也选同一个应用。</string>
+    <string name="video_audio_target_required">请先在首页「声音」里选择一个可单独录音的应用。</string>
+    <string name="video_and_audio_only_difference">只要 M4A 音频用这里；想让录屏只收到游戏声，在下方「声音」选「仅指定应用」。</string>
+</resources>

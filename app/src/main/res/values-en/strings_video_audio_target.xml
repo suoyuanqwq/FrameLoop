@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_audio_target_required">Choose an app under Audio on the home screen first.</string>
+    <string name="engine_source_target">Selected app audio only</string>
+    <string name="video_audio_target_caption">Exclude sounds from other apps</string>
+    <string name="video_audio_target_choose">Choose an app for video audio</string>
+    <string name="video_audio_target_selected">Audio source: %1$s (tap to change)</string>
+    <string name="video_audio_target_note">Records only audio from the app chosen here, without the microphone. For single-app video, select the same app in the Android sharing dialog.</string>
+    <string name="video_audio_target_required">Choose an app under Audio on the home screen before starting.</string>
+    <string name="video_and_audio_only_difference">Use this for M4A audio. To keep only game audio in a video, pick Selected app only under Audio below.</string>
+</resources>

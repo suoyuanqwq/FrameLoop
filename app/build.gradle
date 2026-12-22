@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Both build routes use the same local-only test certificate when run by the same
+// user. Generate it first with: sh tools/build-apk.sh --init-signing
+// Import/sync and the unsigned release build do not require a test key.
+def signingPath = providers.environmentVariable('STEADYREC_SIGNING_DIR').orNull
+def testSigningDir = signingPath ? new File(signingPath) :
+        new File(System.getProperty('user.home'), '.local/share/steadyrec-apk')
+def testKeystore = new File(testSigningDir, 'test-key.p12')
+def testPasswordFile = new File(testSigningDir, 'test-password')
+def testPassword = testPasswordFile.isFile() ? testPasswordFile.getText('UTF-8').trim() : ''
+
+android {
+    namespace 'com.maplecode.steadyrec'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.maplecode.steadyrec'
+        minSdk 29
+        targetSdk 34
+        versionCode 14
+        versionName '1.9.1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        debug {
+            storeFile = testKeystore
+            storeType = 'PKCS12'
+            // Non-null even before initialization; fail instead of emitting an unsigned debug APK.
+            storePassword = testPassword ?: 'initialize-local-test-key-first'
+            keyAlias = 'steadyrec-local-test'
+            keyPassword = storePassword
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = false
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == 'validateSigningDebug') {
+        doFirst {
+            if (!testKeystore.isFile() || !testPassword) {
+                throw new GradleException('Generate the project test key: sh tools/build-apk.sh --init-signing')
+            }
+        }
+    }
+}

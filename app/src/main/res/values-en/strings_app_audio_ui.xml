@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_audio_title">Single-app audio</string>
+    <string name="app_audio_summary">Pick an app and save its playback to an M4A file.</string>
+    <string name="app_audio_back">Back to home</string>
+    <string name="app_audio_explain">Records capturable playback from the selected app. Android will ask for screen sharing permission. Stop here or in the notification.</string>
+    <string name="app_audio_choose">Choose an app</string>
+    <string name="app_audio_no_target">No app selected</string>
+    <string name="app_audio_empty">No apps are available for individual capture.</string>
+    <string name="app_audio_invalid_target">This app is no longer available, or Android cannot isolate its audio. Choose another app.</string>
+    <string name="app_audio_active">App audio recording in progress</string>
+    <string name="app_audio_video_busy">Stop the active screen recording first.</string>
+    <string name="app_audio_ready">Choose an app to start recording.</string>
+    <string name="app_audio_start">Start audio recording</string>
+    <string name="app_audio_starting">Starting audio recording…</string>
+    <string name="app_audio_waiting">Waiting for Android permission…</string>
+    <string name="app_audio_stop">Stop and save</string>
+    <string name="app_audio_stop_failed">Could not send the stop request. Try again.</string>
+    <string name="app_audio_start_failed">Could not start audio recording. Try again.</string>
+    <string name="app_audio_permission_denied">Android requires audio recording permission to capture app playback. Grant it and try again.</string>
+    <string name="app_audio_open_target">Open selected app</string>
+    <string name="app_audio_open_failed">Could not open the selected app. Launch it from the home screen.</string>
+    <string name="app_audio_play">Play latest audio</string>
+    <string name="app_audio_share">Share audio</string>
+    <string name="app_audio_play_failed">Could not open the recording. Check that it exists and you have an audio player installed.</string>
+    <string name="app_audio_destination_default">Saves to Music/FrameLoop</string>
+    <string name="app_audio_destination_custom">Saves to %1$s</string>
+</resources>

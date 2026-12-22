@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steady_name">FrameLoop 屏幕录制</string>
+    <string name="intro">屏幕录制</string>
+    <string name="language_title">语言</string>
+    <string name="language_cn">简体中文</string>
+    <string name="language_en">English</string>
+    <string name="quality_section">画质档</string>
+    <string name="quality_economy">省空间</string>
+    <string name="quality_balanced">均衡推荐</string>
+    <string name="quality_high">高画质</string>
+    <string name="quality_economy_caption">720p · 30 FPS</string>
+    <string name="quality_balanced_caption">1080p · 30 FPS</string>
+    <string name="quality_high_caption">1080p · 60 FPS</string>
+    <string name="quality_bitrate_value">目标码率：%1$s Mbps</string>
+    <string name="quality_bitrate_invalid">请在进阶设置中检查码率。</string>
+    <string name="quality_note">一键匹配分辨率、帧率和码率，不改变声音。</string>
+    <string name="common_section">自定义画质</string>
+    <string name="notification_section">录制通知（可选）</string>
+    <string name="size_label">分辨率</string>
+    <string name="width_label">宽度（px）</string>
+    <string name="height_label">高度（px）</string>
+    <string name="dimension_hint">64–7680</string>
+    <string name="width_note">固定画布宽度。</string>
+    <string name="height_note">固定画布高度。</string>
+    <string name="size_estimate">预计 %1$d × %2$d px</string>
+    <string name="size_custom">固定画布 %1$d × %2$d px</string>
+    <string name="size_custom_missing">请填写有效的输出宽度和高度。</string>
+    <string name="rotation_note">预设保持屏幕比例；录制中旋转时等比缩放，必要时留边。</string>
+    <string name="rotation_custom_note">固定宽高；内容等比缩放，比例不同时留边。</string>
+    <string name="fps_label">目标帧率</string>
+    <string name="fps_30">30 FPS</string>
+    <string name="fps_60">60 FPS</string>
+    <string name="fps_custom">自定义</string>
+    <string name="fps_custom_label">自定义帧率（FPS）</string>
+    <string name="fps_hint">1–120</string>
+    <string name="fps_note">帧率越高越流畅；实际帧率视设备和画面更新而定。</string>
+    <string name="advanced_expand">自定义画质与编码　＋</string>
+    <string name="advanced_collapse">自定义画质与编码　−</string>
+    <string name="advanced_note">分辨率、帧率、码率、编码与兼容模式</string>
+    <string name="bitrate_label">视频码率（Mbps）</string>
+    <string name="bitrate_hint">0.5–160.0</string>
+    <string name="bitrate_economy">省空间</string>
+    <string name="bitrate_recommended">推荐</string>
+    <string name="bitrate_high">高清</string>
+    <string name="bitrate_amount">%1$s Mbps</string>
+    <string name="bitrate_placeholder">—</string>
+    <string name="bitrate_note">建议值随分辨率、帧率和编码变化，仅在点击时套用。</string>
+    <string name="bitrate_note_unavailable">填写有效的宽高和帧率后显示建议值。</string>
+    <string name="storage_estimate">预计约 %1$s MB/分钟（仅视频）</string>
+    <string name="storage_unavailable">输入有效视频码率后显示空间估算。</string>
+    <string name="codec_label">视频编码</string>
+    <string name="codec_note">H.264 兼容性更好；H.265 通常能用更低的码率保留画质。</string>
+    <string name="rate_mode_label">码率模式</string>
+    <string name="rate_mode_note">VBR 按画面调整码率；CBR 尽量维持设定码率。</string>
+    <string name="key_label">关键帧间隔（秒）</string>
+    <string name="key_hint">1–10</string>
+    <string name="key_note">间隔短更方便快进定位，通常也会占更多空间。</string>
+    <string name="adaptive_label">兼容模式</string>
+    <string name="adaptive_note">开启时可按设备能力调整录制规格；关闭时不改参数，设备不支持则无法开始。</string>
+    <string name="audio_label">声音</string>
+    <string name="audio_note">录音需授权；部分应用禁止捕获内部音。</string>
+    <string name="notification_note">允许通知后可在通知栏查看录制状态并停止；拒绝不影响录制。</string>
+    <string name="overlay_title">常驻悬浮球</string>
+    <string name="overlay_note">在其他应用上也能打开菜单，开始或停止录制。</string>
+    <string name="overlay_request_hint">在系统设置里找到「FrameLoop」，允许显示在其他应用上层。</string>
+    <string name="overlay_denied">未开启悬浮窗权限，仍可在应用内或通知栏结束录制。</string>
+    <string name="overlay_settings_failed">无法打开悬浮窗设置，请在系统设置中为 FrameLoop 授权后再开启。</string>
+    <string name="overlay_unavailable">悬浮控制不可用，仍可在应用内或通知栏停止。</string>
+    <string name="overlay_stop">停止</string>
+    <string name="allow_notifications">允许录制通知</string>
+    <string name="open_last">打开最近录制</string>
+    <string name="share_last">分享</string>
+    <string name="share_title">分享最近录制</string>
+    <string name="open_unavailable">没有可用的应用打开视频，或视频已无法访问。</string>
+    <string name="share_unavailable">无法分享视频，文件可能已不可用。</string>
+    <string name="start_recording">开始录制</string>
+    <string name="stop_recording">停止录制</string>
+    <string name="waiting_button">等待授权…</string>
+    <string name="starting_button">正在准备…</string>
+    <string name="stopping_button">正在保存…</string>
+    <string name="state_idle">待录制</string>
+    <string name="state_idle_message">开始时需确认屏幕共享。</string>
+    <string name="state_starting">正在准备录制</string>
+    <string name="state_recording">正在录制</string>
+    <string name="state_stopping">正在保存</string>
+    <string name="state_saved">录制已保存</string>
+    <string name="state_error">录制异常</string>
+    <string name="state_wait_capture">等待屏幕共享授权</string>
+    <string name="state_wait_permission">等待系统权限</string>
+    <string name="error_dimension">请输入 64–7680 之间的整数像素。</string>
+    <string name="error_preset_size">当前屏幕比例超出尺寸范围，请改用自定义宽高。</string>
+    <string name="error_fps">请输入 1–120 之间的整数帧率。</string>
+    <string name="error_bitrate">请输入 0.5–160.0 Mbps，最多一位小数。</string>
+    <string name="error_key">请输入 1–10 之间的整数秒数。</string>
+    <string name="error_config">录制参数无效，请检查后重试。</string>
+    <string name="audio_denied_mic">未授予录音权限，无法使用麦克风。请重试、在系统设置中授权，或改选无声。</string>
+    <string name="audio_denied_playback">未授予录音权限，无法录制内部音。请重试、在系统设置中授权，或改选无声。</string>
+    <string name="notification_denied">未允许通知，仍可录制；录制中可回到本页停止。</string>
+    <string name="notification_request_failed">无法请求通知权限，仍可录制。</string>
+    <string name="capture_unavailable">无法打开系统屏幕共享窗口，请重试。</string>
+    <string name="capture_cancelled">未授权屏幕共享，本次未开始录制。</string>
+    <string name="start_already_busy">已有录制任务，请先结束当前任务。</string>
+    <string name="start_failed">无法启动录制。请在 FrameLoop 界面重新发起屏幕共享。</string>
+    <string name="stop_failed">无法请求停止录制，请重试。</string>
+    <string name="service_no_response">未收到录制服务响应，请重试。</string>
+    <string name="notification_channel">录屏控制</string>
+    <string name="notification_channel_desc">显示屏幕录制状态并提供停止按钮</string>
+    <string name="notification_preparing">正在准备录制</string>
+    <string name="notification_recording">正在录制屏幕</string>
+    <string name="notification_saving">正在保存 MP4</string>
+    <string name="notification_stop">停止录制</string>
+    <string name="service_foreground_denied">系统未允许前台录制；请保持应用在前台、检查权限后重试。</string>
+    <string name="service_start_failed">录制服务启动失败，请返回应用重试。</string>
+    <string name="service_start_detail">启动前台录制服务失败</string>
+    <string name="service_consent_missing">尚未获得系统屏幕共享授权</string>
+    <string name="service_stopped_system">录制服务已被系统结束</string>
+    <string name="stop_source_home">首页按钮</string>
+    <string name="stop_source_floating">悬浮球菜单</string>
+    <string name="stop_source_notification">通知栏</string>
+    <string name="stop_manually">已手动停止</string>
+    <string name="stop_from">已从%1$s停止</string>
+    <string-array name="size_presets">
+        <item>原屏</item>
+        <item>720p</item>
+        <item>1080p</item>
+        <item>1440p</item>
+        <item>自定义宽高</item>
+    </string-array>
+    <string-array name="video_codecs">
+        <item>H.264（AVC）</item>
+        <item>H.265（HEVC）</item>
+    </string-array>
+    <string-array name="rate_modes">
+        <item>VBR（可变）</item>
+        <item>CBR（恒定）</item>
+    </string-array>
+    <string-array name="audio_sources">
+        <item>无声</item>
+        <item>麦克风</item>
+        <item>应用声音</item>
+        <item>应用声音＋麦克风</item>
+        <item>仅指定应用</item>
+    </string-array>
+    <string name="studio_eyebrow">屏幕录制</string>
+    <string name="studio_audio_none">只录画面</string>
+    <string name="studio_audio_mic">适合讲解</string>
+    <string name="studio_audio_app">游戏或媒体</string>
+    <string name="studio_audio_mix">游戏和解说</string>
+    <string name="studio_sound_tip">两路声音混入同一音轨；仅支持允许录制的应用声音。</string>
+    <string name="studio_overlay_on">点球打开菜单，拖到左右边缘松手可收起。点边缘箭头恢复。</string>
+    <string name="studio_overlay_failed">无法启动悬浮球，仍可用首页开始录制。</string>
+    <string name="studio_quality_summary">%1$s · %2$s FPS · %3$s Mbps</string>
+    <string name="audio_denied_mix">未授予录音权限，无法同时录制应用和麦克风声音。</string>
+    <string name="save_location_title">保存位置</string>
+    <string name="save_location_gallery">系统相册</string>
+    <string name="save_location_custom">自定义文件夹</string>
+    <string name="save_location_gallery_note">默认保存到系统相册 · Movies/稳录</string>
+    <string name="save_location_custom_note">%1$s · 下次录制保存到此处，点「自定义文件夹」可更换。</string>
+    <string name="save_location_picker_failed">无法打开系统文件夹选择器，保存位置未变更。</string>
+    <string name="save_location_permission_failed">所选文件夹未授予读写权限，保存位置未变更。</string>
+    <string name="save_location_waiting">等待选择保存文件夹</string>
+    <string name="capture_scope_title">录制范围</string>
+    <string name="capture_one_app">单个应用</string>
+    <string name="capture_full_display">整个屏幕</string>
+    <string name="capture_scope_app_note">在 Android 弹窗选「单个应用」，再点游戏。只录所选应用的画面，FrameLoop 的悬浮球不入镜。</string>
+    <string name="capture_scope_screen_note">录制整个屏幕，FrameLoop 的悬浮球也可能入镜。</string>
+    <string name="capture_scope_legacy">单应用录制需要 Android 14 或以上，本机仅支持整屏。</string>
+</resources>

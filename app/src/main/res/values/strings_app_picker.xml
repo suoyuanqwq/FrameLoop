@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_picker_hint">只列出可单独区分声音的应用</string>
+    <string name="app_picker_search">搜索应用名或包名</string>
+    <string name="app_picker_results">%1$d 个应用</string>
+    <string name="app_picker_cancel">取消</string>
+</resources>

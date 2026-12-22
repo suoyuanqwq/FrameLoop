@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_config_dimensions">Width and height must be between 64 and 7680 pixels</string>
+    <string name="engine_config_fps">Frame rate must be between 1 and 120 FPS</string>
+    <string name="engine_config_bitrate">Video bitrate must be between 0.5 and 160 Mbps</string>
+    <string name="engine_config_codec">Unsupported video codec</string>
+    <string name="engine_config_rate_mode">Unsupported bitrate mode</string>
+    <string name="engine_config_key_interval">Keyframe interval must be between 1 and 10 seconds</string>
+    <string name="engine_config_audio_source">Unsupported audio source</string>
+
+    <string name="engine_source_mixed">App audio + microphone</string>
+    <string name="engine_source_mic">Microphone</string>
+    <string name="engine_source_playback">App audio</string>
+    <string name="engine_source_none">No audio</string>
+
+    <string name="engine_profile">%1$d × %2$d · Target %3$d FPS / %4$.1f Mbps · %5$s / %6$s · %7$s</string>
+
+    <string name="engine_track_stats">Frames written: %1$d · Average %2$.1f FPS / approx. %3$.2f Mbps (video stream)</string>
+    <string name="engine_track_preroll_limit">The audio and video tracks took too long to start and the startup buffer filled up</string>
+
+    <string name="engine_no_video_frames">No video frames were captured. Wait a moment before stopping the recording</string>
+
+    <string name="engine_recording_cancelled">Recording canceled</string>
+
+    <string name="engine_audio_mic_start_failed">could not start microphone capture</string>
+    <string name="engine_audio_playback_start_failed">could not start app audio capture</string>
+    <string name="engine_audio_mono_mix">This device mixes both audio sources into one channel</string>
+    <string name="engine_audio_aac_unsupported">the device does not support the selected AAC format</string>
+    <string name="engine_audio_aac_start">Could not start the AAC encoder</string>
+    <string name="engine_audio_aac_buffer">The AAC input buffer is too small</string>
+    <string name="engine_audio_both_stopped">App audio and microphone capture both stopped</string>
+    <string name="engine_audio_both_fallback">Could not start both audio sources (%1$s). Recording only: %2$s</string>
+    <string name="engine_audio_both_start_failed">Could not start dual-source audio: %1$s</string>
+    <string name="engine_audio_single_start_failed">Could not start audio capture (%1$s). Check recording permissions or select No audio</string>
+    <string name="engine_audio_both_interrupted">Dual-source audio was interrupted: %1$s</string>
+    <string name="engine_audio_source_remains">%1$s. Continuing with one audio source: %2$s</string>
+
+    <string name="engine_pcm_unsupported">The device does not support the selected PCM format</string>
+    <string name="engine_pcm_init_failed">The audio input could not initialize with the selected PCM format</string>
+    <string name="engine_pcm_start_failed">Android did not start the audio source</string>
+    <string name="engine_pcm_queue_full">Audio could not be encoded or written fast enough</string>
+    <string name="engine_pcm_silenced">Android muted this audio input</string>
+    <string name="engine_pcm_empty">The audio input stopped sending data</string>
+    <string name="engine_pcm_interrupted">capture was interrupted</string>
+    <string name="engine_pcm_read_failed">Audio read interrupted (result: %1$d)</string>
+    <string name="engine_pcm_source_failure">%1$s: %2$s</string>
+
+    <string name="engine_video_unsupported">No real-time encoder supports these settings. Lower the resolution or frame rate, try H.264 / VBR, or enable compatibility mode</string>
+    <string name="engine_video_start_failed">Could not start the encoder. Close other screen recorders or video tools, then try lower recording settings</string>
+
+    <string name="engine_folder_internal">Internal storage</string>
+    <string name="engine_folder_authorized">Authorized folder</string>
+    <string name="engine_folder_grant_missing">Read and write access to the selected folder was not granted</string>
+    <string name="engine_folder_grant_not_persisted">Could not retain read and write access to the selected folder</string>
+
+    <string name="engine_output_copy_empty">There is no MP4 data to export</string>
+    <string name="engine_output_copy_length_changed">The recording size changed during export</string>
+    <string name="engine_output_copy_incomplete">The recording export did not finish</string>
+    <string name="engine_output_stage_dir">Could not create a folder for temporary recordings</string>
+    <string name="engine_output_stage_space">Not enough temporary storage. Free up some space first</string>
+    <string name="engine_output_stage_file">Could not create the temporary recording file</string>
+    <string name="engine_output_low_space">Not enough storage. Free up space before recording</string>
+    <string name="engine_output_gallery_create">Could not create the MP4 file in the system gallery</string>
+    <string name="engine_output_journal_create">Could not register the pending recording. Check available storage</string>
+    <string name="engine_output_stage_open">Could not open the temporary recording file</string>
+    <string name="engine_output_gallery_open">Could not open the recording file in the system gallery</string>
+    <string name="engine_output_stage_rename">The MP4 is ready but could not be moved. The app will try to recover it the next time you record</string>
+    <string name="engine_output_folder_create">Could not create an MP4 file in the selected folder</string>
+    <string name="engine_output_folder_write">Could not write the MP4 file to the selected folder</string>
+    <string name="engine_output_export_mismatch">The exported file size does not match the original recording</string>
+    <string name="engine_output_folder_grant_expired">Access to the custom folder expired. Select a folder again or switch back to the system gallery</string>
+    <string name="engine_output_folder_inaccessible">Could not access the custom folder. Select a folder again or switch back to the system gallery</string>
+    <string name="engine_output_folder_unwritable">The custom folder is missing or not writable. Select a folder again or switch back to the system gallery</string>
+    <string name="engine_output_journal_update">Could not update the save status of the previous recording</string>
+    <string name="engine_output_gallery_query">Could not query the system gallery</string>
+    <string name="engine_output_gallery_publish">Could not publish the MP4 to the system gallery</string>
+    <string name="engine_output_unreadable">Could not read the screen recording file</string>
+    <string name="engine_output_no_keyframe">The MP4 does not contain a readable starting video keyframe</string>
+
+    <string name="engine_session_share_ended">Android ended screen sharing</string>
+    <string name="engine_session_engine_failure">The recording engine encountered an error</string>
+    <string name="engine_session_track_not_ready_error">The selected audio track is not ready. Wait a moment before stopping the recording</string>
+    <string name="engine_session_track_not_ready_saved">The audio track was not ready, so the video was saved without audio</string>
+    <string name="engine_session_recovery_saved">Could not save to the selected folder. You can open or share the copy kept in the app</string>
+    <string name="engine_session_saved">Recording saved</string>
+    <string name="engine_session_scope_display">Entire screen</string>
+    <string name="engine_session_scope_app">Single app (subject to Android approval)</string>
+    <string name="engine_session_projection_unavailable">This device does not provide screen recording</string>
+    <string name="engine_session_projection_expired">Screen sharing permission expired. Grant it again to record</string>
+    <string name="engine_session_too_hot_to_start">The device is too hot. Let it cool down before recording</string>
+    <string name="engine_session_encoder_fps_hint">This encoder does not accept a maximum frame rate. Only the target frame rate was set</string>
+    <string name="engine_session_encoder_adjusted">Video settings were adjusted to what the device supports</string>
+    <string name="engine_session_no_display">Android could not create the screen capture display. Grant screen sharing permission again</string>
+    <string name="engine_session_hardware">Hardware encoding</string>
+    <string name="engine_session_software">Software encoding (fallback)</string>
+    <string name="engine_session_stop_storage">Recording stopped automatically because storage is low</string>
+    <string name="engine_session_stop_heat">Recording stopped automatically because the device is too hot</string>
+    <string name="engine_session_no_video">No screen video frames were received. Stop any other screen recording and try again</string>
+    <string name="engine_session_audio_start_timeout_silent">The audio source took too long to start. Recording without audio</string>
+    <string name="engine_session_audio_start_timeout">The selected audio source took too long to start</string>
+    <string name="engine_session_audio_lost_silent">The audio source stopped. The rest of the recording will have no audio</string>
+    <string name="engine_session_audio_lost_selected">The selected audio source stopped</string>
+    <string name="engine_session_drain_timeout">The encoder took too long to finish. Available frames were kept</string>
+    <string name="engine_session_audio_lost">The audio source stopped</string>
+    <string name="engine_session_audio_encoder_lost">Audio encoding stopped. Screen recording continued</string>
+    <string name="engine_session_video_encoder_lost">The video encoder stopped unexpectedly. Try a lower resolution or frame rate</string>
+    <string name="engine_session_video_encoder_ended">The video encoder stopped early</string>
+    <string name="engine_session_audio_source_ended">The audio source ended early. Screen recording continued</string>
+    <string name="engine_session_audio_encoder_ended">The audio encoder stopped early</string>
+    <string name="engine_session_bad_sample">The encoder returned an invalid sample</string>
+    <string name="engine_session_audio_not_ready_silent">The audio source was not ready in time. Recording without audio</string>
+    <string name="engine_session_audio_buffer_limit">The audio track startup buffer filled up</string>
+    <string name="engine_session_audio_unusable">The selected audio source could no longer be used</string>
+    <string name="engine_session_permission_expired">Screen sharing or audio recording permission expired. Return to the app to grant it again</string>
+    <string name="engine_session_codec_error">The device encoder stopped unexpectedly. Try a lower resolution or frame rate</string>
+    <string name="engine_session_generic_error">Recording did not finish properly. Check storage or try lower recording settings</string>
+    <string name="engine_session_partial_saved">%1$s\nThe usable portion was saved</string>
+    <string name="engine_session_stopped_and_saved">%1$s. Recording saved</string>
+    <string name="engine_session_with_warning">%1$s\n%2$s</string>
+    <string name="engine_session_warning_list">%1$s\n%2$s</string>
+    <string name="engine_session_diagnostics">Requested sharing: %1$s%2$s%3$s · Input ended after %4$.2f s</string>
+    <string name="engine_session_diagnostics_size">" · Content size: %1$d × %2$d"</string>
+    <string name="engine_session_diagnostics_hidden">" · Shared content not visible"</string>
+    <string name="engine_session_diagnostics_codec">" · Encoder diagnostic: %1$s"</string>
+    <string name="engine_session_cancelled_reason">%1$s. No recording was created</string>
+    <string name="engine_session_profile_encoder">%1$s · %2$s</string>
+    <string name="engine_session_reason_silent">%1$s. Recording without audio</string>
+    <string name="engine_session_reason_continue_video">%1$s. Screen recording continued</string>
+</resources>

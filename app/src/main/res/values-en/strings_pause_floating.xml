@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_pause">Pause recording</string>
+    <string name="floating_resume">Resume recording</string>
+    <string name="floating_paused">Paused</string>
+    <string name="floating_paused_time">Paused · %1$s</string>
+    <string name="floating_pausing">Pausing…</string>
+    <string name="floating_resuming">Resuming…</string>
+    <string name="floating_pause_change_failed">Could not pause or resume recording. Try again</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_pause">暂停录制</string>
+    <string name="floating_resume">继续录制</string>
+    <string name="floating_paused">已暂停</string>
+    <string name="floating_paused_time">已暂停 · %1$s</string>
+    <string name="floating_pausing">正在暂停…</string>
+    <string name="floating_resuming">正在继续录制…</string>
+    <string name="floating_pause_change_failed">无法暂停或继续录制，请重试</string>
+</resources>

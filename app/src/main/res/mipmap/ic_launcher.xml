@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path android:pathData="M19,2 H53 C63,2 70,9 70,19 V53 C70,63 63,70 53,70 H19 C9,70 2,63 2,53 V19 C2,9 9,2 19,2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="72"
+                android:endY="72"
+                android:startColor="#13152B"
+                android:endColor="#2D2249" />
+        </aapt:attr>
+    </path>
+    <!-- Display the central 72 units of the 108-unit adaptive artwork. -->
+    <group android:translateX="-18" android:translateY="-18">
+        <path
+            android:strokeColor="#F3EFFF"
+            android:strokeWidth="5.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M30,45 V41.5 C30,35.977 34.477,31.5 40,31.5 H68 C73.523,31.5 78,35.977 78,41.5 V45
+                M30,63 V66.5 C30,72.023 34.477,76.5 40,76.5 H68 C73.523,76.5 78,72.023 78,66.5 V63" />
+        <path
+            android:fillColor="#FF6576"
+            android:pathData="M54,45 A9,9 0,1 1,54 63 A9,9 0,1 1,54 45 Z" />
+    </group>
+</vector>

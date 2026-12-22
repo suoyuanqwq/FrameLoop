@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_tab_hint">%1$s · Floating ball tucked away, tap to expand</string>
+</resources>

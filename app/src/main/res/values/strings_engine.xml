@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_config_dimensions">宽高须在 64～7680 像素之间</string>
+    <string name="engine_config_fps">帧率须为 1～120 FPS</string>
+    <string name="engine_config_bitrate">视频码率须为 0.5～160 Mbps</string>
+    <string name="engine_config_codec">不支持的编码格式</string>
+    <string name="engine_config_rate_mode">不支持的码率模式</string>
+    <string name="engine_config_key_interval">关键帧间隔须为 1～10 秒</string>
+    <string name="engine_config_audio_source">不支持的声音来源</string>
+
+    <string name="engine_source_mixed">应用声音 + 麦克风</string>
+    <string name="engine_source_mic">麦克风</string>
+    <string name="engine_source_playback">应用声音</string>
+    <string name="engine_source_none">无声</string>
+
+    <string name="engine_profile">%1$d × %2$d · 目标 %3$d FPS / %4$.1f Mbps · %5$s / %6$s · %7$s</string>
+
+    <string name="engine_track_stats">实写 %1$d 帧 · 平均 %2$.1f FPS / 约 %3$.2f Mbps（视频流）</string>
+    <string name="engine_track_preroll_limit">音视频轨道启动超时，预缓冲已达上限</string>
+
+    <string name="engine_no_video_frames">没有录到可保存的视频帧，请稍候再停止录制</string>
+
+    <string name="engine_recording_cancelled">已取消录制</string>
+
+    <string name="engine_audio_mic_start_failed">麦克风采集无法启用</string>
+    <string name="engine_audio_playback_start_failed">应用声音采集无法启用</string>
+    <string name="engine_audio_mono_mix">设备使用单声道混录</string>
+    <string name="engine_audio_aac_unsupported">设备不支持所选 AAC 格式</string>
+    <string name="engine_audio_aac_start">无法启用 AAC 编码器</string>
+    <string name="engine_audio_aac_buffer">AAC 输入缓冲过小</string>
+    <string name="engine_audio_both_stopped">应用声音与麦克风均已中断</string>
+    <string name="engine_audio_both_fallback">双源声音无法同时启用（%1$s），已降级为仅录制%2$s</string>
+    <string name="engine_audio_both_start_failed">无法启用双源录音：%1$s</string>
+    <string name="engine_audio_single_start_failed">无法启用%1$s，请检查录音权限或选择无声</string>
+    <string name="engine_audio_both_interrupted">双源录音中断：%1$s</string>
+    <string name="engine_audio_source_remains">%1$s，后续仅录制%2$s</string>
+
+    <string name="engine_pcm_unsupported">设备不支持所选 PCM 格式</string>
+    <string name="engine_pcm_init_failed">音频输入未按所选 PCM 格式初始化</string>
+    <string name="engine_pcm_start_failed">系统未启用声音源</string>
+    <string name="engine_pcm_queue_full">音频编码或存储持续积压</string>
+    <string name="engine_pcm_silenced">系统已将此采集端静音</string>
+    <string name="engine_pcm_empty">采集端持续无数据</string>
+    <string name="engine_pcm_interrupted">采集中断</string>
+    <string name="engine_pcm_read_failed">读取中断（%1$d）</string>
+    <string name="engine_pcm_source_failure">%1$s：%2$s</string>
+
+    <string name="engine_video_unsupported">设备没有支持这组参数的实时编码器。请降低分辨率或帧率、尝试 H.264 / VBR，或打开兼容模式。</string>
+    <string name="engine_video_start_failed">编码器启动失败。请关闭其他录屏或视频工具，再试较低参数。</string>
+
+    <string name="engine_folder_internal">内部存储</string>
+    <string name="engine_folder_authorized">已授权的文件夹</string>
+    <string name="engine_folder_grant_missing">未获得所选文件夹的读写权限</string>
+    <string name="engine_folder_grant_not_persisted">无法保留所选文件夹的读写权限</string>
+
+    <string name="engine_output_copy_empty">没有可导出的 MP4 数据</string>
+    <string name="engine_output_copy_length_changed">待导出的录像大小已改变</string>
+    <string name="engine_output_copy_incomplete">录像导出未完成</string>
+    <string name="engine_output_stage_dir">无法创建临时录像目录</string>
+    <string name="engine_output_stage_space">临时存储空间不足，请先清理空间</string>
+    <string name="engine_output_stage_file">无法创建临时录像文件</string>
+    <string name="engine_output_low_space">可用空间不足，清理存储后再录制</string>
+    <string name="engine_output_gallery_create">系统相册无法创建 MP4 文件</string>
+    <string name="engine_output_journal_create">无法登记待保存文件，请检查可用空间</string>
+    <string name="engine_output_stage_open">无法打开临时录像文件</string>
+    <string name="engine_output_gallery_open">系统相册无法打开录屏文件</string>
+    <string name="engine_output_stage_rename">录像已封装，但无法转存；下次录制时会尝试恢复</string>
+    <string name="engine_output_folder_create">所选目录无法创建 MP4 文件</string>
+    <string name="engine_output_folder_write">所选目录无法写入 MP4 文件</string>
+    <string name="engine_output_export_mismatch">导出文件大小与原录像不一致</string>
+    <string name="engine_output_folder_grant_expired">自定义文件夹授权已失效，请重新选择或切回系统相册</string>
+    <string name="engine_output_folder_inaccessible">无法访问自定义文件夹，请重新选择或切回系统相册</string>
+    <string name="engine_output_folder_unwritable">自定义文件夹不存在或不可写，请重新选择或切回系统相册</string>
+    <string name="engine_output_journal_update">无法更新上一次录制的保存状态</string>
+    <string name="engine_output_gallery_query">系统相册查询失败</string>
+    <string name="engine_output_gallery_publish">相册发布 MP4 失败</string>
+    <string name="engine_output_unreadable">录屏文件无法读取</string>
+    <string name="engine_output_no_keyframe">MP4 中没有可读取的起始视频关键帧</string>
+
+    <string name="engine_session_share_ended">Android 已结束屏幕共享</string>
+    <string name="engine_session_engine_failure">录制引擎异常</string>
+    <string name="engine_session_track_not_ready_error">所选音轨还未就绪；请稍候再停止录制</string>
+    <string name="engine_session_track_not_ready_saved">音轨尚未就绪，已保存无声视频</string>
+    <string name="engine_session_recovery_saved">未能写入所选文件夹，已在应用内保留副本，可打开或分享</string>
+    <string name="engine_session_saved">录制已保存</string>
+    <string name="engine_session_scope_display">整个屏幕</string>
+    <string name="engine_session_scope_app">选择单个应用（以系统授权为准）</string>
+    <string name="engine_session_projection_unavailable">系统不提供屏幕录制功能</string>
+    <string name="engine_session_projection_expired">屏幕共享授权已经失效，请重新允许</string>
+    <string name="engine_session_too_hot_to_start">系统温度过高，冷却后再录制</string>
+    <string name="engine_session_encoder_fps_hint">此编码器不接受最高帧率限制，仅传入目标帧率</string>
+    <string name="engine_session_encoder_adjusted">已按设备能力调整视频参数</string>
+    <string name="engine_session_no_display">系统未创建屏幕捕获画布，请重新授权</string>
+    <string name="engine_session_hardware">硬件编码</string>
+    <string name="engine_session_software">软件保底</string>
+    <string name="engine_session_stop_storage">设备空间不足，已自动停止</string>
+    <string name="engine_session_stop_heat">系统温度过高，已自动停止</string>
+    <string name="engine_session_no_video">未收到屏幕视频帧，请结束其他录屏并重试</string>
+    <string name="engine_session_audio_start_timeout_silent">声音源启动超时，已切换为无声</string>
+    <string name="engine_session_audio_start_timeout">所选声音源启动超时</string>
+    <string name="engine_session_audio_lost_silent">声音源中断，后续视频无声音</string>
+    <string name="engine_session_audio_lost_selected">所选声音源已中断</string>
+    <string name="engine_session_drain_timeout">编码器收尾超时，已保留可用帧</string>
+    <string name="engine_session_audio_lost">声音源中断</string>
+    <string name="engine_session_audio_encoder_lost">音频编码中断，已继续录制画面</string>
+    <string name="engine_session_video_encoder_lost">视频编码器意外中断，请试试较低分辨率或帧率</string>
+    <string name="engine_session_video_encoder_ended">视频编码器提前结束</string>
+    <string name="engine_session_audio_source_ended">声音源提前结束，已继续录制画面</string>
+    <string name="engine_session_audio_encoder_ended">音频编码器提前结束</string>
+    <string name="engine_session_bad_sample">编码器返回无效样本</string>
+    <string name="engine_session_audio_not_ready_silent">声音源未及时就绪，已切换为无声</string>
+    <string name="engine_session_audio_buffer_limit">音轨预缓冲达到上限</string>
+    <string name="engine_session_audio_unusable">所选声音源无法继续使用</string>
+    <string name="engine_session_permission_expired">屏幕共享或录音授权已失效，请返回应用重新授权</string>
+    <string name="engine_session_codec_error">设备编码器意外中断，请试试较低分辨率或帧率</string>
+    <string name="engine_session_generic_error">录制没有正常完成，请检查存储空间或降低录制参数</string>
+    <string name="engine_session_partial_saved">%1$s；已保存可用片段</string>
+    <string name="engine_session_stopped_and_saved">%1$s，录制已保存</string>
+    <string name="engine_session_with_warning">%1$s。%2$s</string>
+    <string name="engine_session_warning_list">%1$s；%2$s</string>
+    <string name="engine_session_diagnostics">共享请求：%1$s%2$s%3$s · %4$.2f 秒后结束输入</string>
+    <string name="engine_session_diagnostics_size">" · 内容 %1$d × %2$d"</string>
+    <string name="engine_session_diagnostics_hidden">" · 共享内容不可见"</string>
+    <string name="engine_session_diagnostics_codec">" · 编码器诊断 %1$s"</string>
+    <string name="engine_session_cancelled_reason">%1$s，未生成录制</string>
+    <string name="engine_session_profile_encoder">%1$s · %2$s</string>
+    <string name="engine_session_reason_silent">%1$s，已切换为无声</string>
+    <string name="engine_session_reason_continue_video">%1$s，已继续录制画面</string>
+</resources>

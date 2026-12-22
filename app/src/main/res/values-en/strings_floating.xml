@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_title">FrameLoop floating button</string>
+    <string name="floating_channel">Floating controls</string>
+    <string name="floating_channel_description">Shows when floating controls are on and lets you close them</string>
+    <string name="floating_notification">Floating button is on · Tap or drag</string>
+    <string name="floating_close">Hide button</string>
+    <string name="floating_close_hint">Hiding the button will not stop recording</string>
+    <string name="floating_collapse">Close menu</string>
+    <string name="floating_ball_hint">%1$s. Tap to toggle the recording menu, or drag to move</string>
+    <string name="floating_idle">Ready</string>
+    <string name="floating_saved">Saved</string>
+    <string name="floating_error">Last recording failed</string>
+    <string name="floating_recording">Recording</string>
+    <string name="floating_recording_time">Recording · %1$s</string>
+    <string name="floating_starting">Preparing…</string>
+    <string name="floating_saving">Saving…</string>
+    <string name="floating_start_screen">Record screen</string>
+    <string name="floating_start_app">Record one app</string>
+    <string name="floating_stop">Stop and save</string>
+    <string name="floating_recent_settings">Uses the last valid recording settings</string>
+    <string name="floating_menu_failed">Could not open the floating menu. Use FrameLoop instead</string>
+    <string name="floating_enable_failed">Could not show the floating button. Try again in FrameLoop</string>
+    <string name="floating_permission_needed">Allow FrameLoop to display over other apps first</string>
+    <string name="floating_permission_revoked">Overlay permission is off. Recording is unaffected</string>
+    <string name="floating_open_capture_failed">Could not open the screen sharing prompt. Start from FrameLoop</string>
+    <string name="floating_stop_failed">Could not stop recording. Retry in FrameLoop or from the notification</string>
+    <string name="floating_capture_title">Prepare to record</string>
+    <string name="floating_capture_waiting">Waiting for Android screen sharing permission.</string>
+    <string name="floating_capture_dispatching">Starting the recording, then returning to the previous app.</string>
+    <string name="floating_capture_cancel">Cancel</string>
+    <string name="floating_settings_invalid">Recording settings are invalid. Check them in FrameLoop</string>
+    <string name="floating_capture_not_visible">Android blocked the start from the floating menu. Choose One app in FrameLoop and try again</string>
+    <string name="floating_capture_timeout">Recording took too long to start. Check its status in FrameLoop</string>
+</resources>

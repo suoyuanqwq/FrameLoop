@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_title">FrameLoop 悬浮球</string>
+    <string name="floating_channel">悬浮球控制</string>
+    <string name="floating_channel_description">悬浮球开启时显示，并提供关闭入口</string>
+    <string name="floating_notification">悬浮球已开启 · 可拖动或点击</string>
+    <string name="floating_close">关闭悬浮球</string>
+    <string name="floating_close_hint">关闭悬浮球不会停止录制</string>
+    <string name="floating_collapse">收起菜单</string>
+    <string name="floating_ball_hint">%1$s，点击切换录制菜单，拖动可移动</string>
+    <string name="floating_idle">待录制</string>
+    <string name="floating_saved">已保存</string>
+    <string name="floating_error">上次录制有异常</string>
+    <string name="floating_recording">录制中</string>
+    <string name="floating_recording_time">录制中 · %1$s</string>
+    <string name="floating_starting">正在准备录制…</string>
+    <string name="floating_saving">正在保存…</string>
+    <string name="floating_start_screen">录制整个屏幕</string>
+    <string name="floating_start_app">录制单个应用</string>
+    <string name="floating_stop">停止并保存</string>
+    <string name="floating_recent_settings">沿用最近一组有效录制设置</string>
+    <string name="floating_menu_failed">无法展开悬浮菜单，请返回 FrameLoop 操作</string>
+    <string name="floating_enable_failed">无法显示悬浮球，请在 FrameLoop 首页重试</string>
+    <string name="floating_permission_needed">请先允许 FrameLoop 显示在其他应用上层</string>
+    <string name="floating_permission_revoked">悬浮窗权限已关闭，录制不受影响</string>
+    <string name="floating_open_capture_failed">无法打开录制授权页面，请返回 FrameLoop 开始</string>
+    <string name="floating_stop_failed">未能停止录制，请在 FrameLoop 或通知栏重试</string>
+    <string name="floating_capture_title">准备录制屏幕</string>
+    <string name="floating_capture_waiting">正在等待 Android 屏幕共享授权。</string>
+    <string name="floating_capture_dispatching">正在启动录制，随后返回刚才的应用。</string>
+    <string name="floating_capture_cancel">取消</string>
+    <string name="floating_settings_invalid">录制设置不可用，请返回 FrameLoop 检查设置</string>
+    <string name="floating_capture_not_visible">系统未允许从悬浮球启动，请回 FrameLoop 首页选择单个应用后重试</string>
+    <string name="floating_capture_timeout">录制未能及时启动，请返回 FrameLoop 检查状态</string>
+    <style name="FloatingCaptureTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+</resources>
