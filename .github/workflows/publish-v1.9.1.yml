@@ -1,0 +1,49 @@
+name: Publish FrameLoop v1.9.1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v1.9.1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'suoyuanqwq/FrameLoop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout verified source tag
+        uses: actions/checkout@v4
+        with:
+          ref: v1.9.1
+          persist-credentials: false
+      - name: Fetch the separately versioned binary asset
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 https://github.com/${{ github.repository }}.git refs/heads/release-assets
+          git show FETCH_HEAD:FrameLoop-1.9.1.apk > FrameLoop-1.9.1.apk
+          echo '5ef881a2452483438442d1d6f27140765b43f9a10cf56f2394176f7992a756a1  FrameLoop-1.9.1.apk' | sha256sum -c -
+          test "$(git ls-tree FETCH_HEAD FrameLoop-1.9.1.apk | cut -f1 | awk '{print $3}')" = 'b30f83660920ef833a9ada27e856636314590134'
+      - name: Create release and upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'NOTES'
+          FrameLoop 屏幕录制 1.9.1：日夜 COUI 风格界面、悬浮球暂停与继续、单应用画面及应用声音筛选。
+
+          - Android 10+（单应用画面共享需 Android 14+）。
+          - APK 为项目设备上的本地测试签名，可直接覆盖同一签名的旧版；其他签名的安装不能覆盖。
+          - APK SHA-256：`5ef881a2452483438442d1d6f27140765b43f9a10cf56f2394176f7992a756a1`。
+          - 源码由本发行版标签 `v1.9.1` 提供；项目许可为 MPL-2.0。
+          - 因设备和应用捕获策略不同，请自行验证长时间录制、音画同步与游戏助手录屏冲突。
+          NOTES
+          if gh release view v1.9.1 >/dev/null 2>&1; then
+            gh release upload v1.9.1 FrameLoop-1.9.1.apk --clobber
+          else
+            gh release create v1.9.1 FrameLoop-1.9.1.apk --title 'FrameLoop 屏幕录制 1.9.1' --notes-file release-notes.md --verify-tag
+          fi
+          gh release view v1.9.1 --json url,assets --jq '{url: .url, assets: [.assets[] | {name: .name, size: .size}]}'
