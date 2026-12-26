@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
     private static final String CODEC = "codec", RATE = "rate", AUDIO = "audio", ADAPTIVE = "adaptive";
     private static final String AUDIO_PACKAGE = "video_audio_package";
     private static final int AUDIO_MODE_COUNT = RecordingConfig.AUDIO_TARGET + 1;
-    private static final String FPS_CUSTOM = "fpsCustom", ADVANCED_OPEN = "advancedOpen";
+    private static final String FPS_CUSTOM = "fpsCustom";
     private static final int PRESET_NATIVE = QualityPresets.NATIVE, PRESET_1080 = QualityPresets.P1080,
             PRESET_CUSTOM = QualityPresets.CUSTOM;
     private static final int MIN_DIMENSION = RecordingConfig.MIN_DIMENSION, MAX_DIMENSION = RecordingConfig.MAX_DIMENSION;
@@ -69,7 +69,11 @@ public final class MainActivity extends Activity {
     private final Runnable ticker = this::onTick;
     private final RecorderState.Listener listener = this::onRecorderState;
     private SharedPreferences prefs;
-    private ScrollView scroll;
+    private ScrollView scroll, recordingScroll, parametersScroll;
+    private LinearLayout recordingPage, parametersPage, recordingFooter;
+    private Button recordingTab, parametersTab;
+    private TextView homeSummary, homeCapability, parameterFeedback;
+    private int selectedPage;
     private LinearLayout settings, dimensions, fpsCustomField, advancedPanel, notificationCard, lastActions;
     private Spinner codec, rateMode;
     private int audioSource;
@@ -80,18 +84,18 @@ public final class MainActivity extends Activity {
     private final Runnable floatingListener = this::renderState;
     private final RecorderState.Listener appAudioListener = ignored -> renderState();
     private int resolution;
-    private boolean customFps, advancedOpen, updatingForm, formLocked, recommendationsReady;
+    private boolean customFps, updatingForm, formLocked, recommendationsReady;
     private EditText width, height, fps, bitrate, key;
     private Switch adaptive, floatingSwitch;
     private Button appScope, screenScope, chinese, english;
     private String uiLanguage;
-    private TextView scopeNote, creditsLink;
+    private TextView scopeNote;
     private boolean displayConsent;
     private TextView floatingNote;
     private boolean waitingOverlay, suppressingFloating;
     private TextView qualityValue, dimensionsNote, geometryNote, storageNote, bitrateNote, soundNote;
     private TextView statusTitle, statusMessage, statusDetail, elapsed, feedback;
-    private Button primary, notificationButton, advancedToggle, galleryLocation, folderLocation, appAudioButton;
+    private Button primary, notificationButton, galleryLocation, folderLocation, appAudioButton;
     private TextView saveLocationNote, capabilityNote;
     private Button detailsToggle;
     private boolean showDetails;
@@ -123,6 +127,7 @@ public final class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (savedInstanceState != null) restoreRequest(savedInstanceState);
         Bundle draft = savedInstanceState == null ? null : savedInstanceState.getBundle(FORM);
+        selectedPage = savedInstanceState == null ? 0 : savedInstanceState.getInt("selectedPage", 0);
         buildUi(draft == null ? loadForm() : draft);
         bindForm();
         refreshEstimates();
@@ -182,6 +187,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBundle(FORM, snapshotForm());
+        outState.putInt("selectedPage", selectedPage);
         outState.putInt("request", request);
         outState.putBoolean("displayConsent", displayConsent);
         outState.putBoolean("overlayRequest", waitingOverlay);
@@ -225,52 +231,23 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(getColor(R.color.steady_screen));
         root.setFocusableInTouchMode(true);
 
-        scroll = new ScrollView(this);
-        scroll.setId(R.id.settings_scroll);
-        scroll.setFillViewport(true);
-        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        settings = column();
-        settings.setPadding(dp(18), dp(16), dp(18), dp(16));
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.addView(settings, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
+        root.addView(pages, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        recordingScroll = pageScroll(R.id.recording_scroll);
+        parametersScroll = pageScroll(R.id.settings_scroll);
+        recordingPage = column();
+        parametersPage = column();
+        recordingPage.setPadding(dp(18), dp(14), dp(18), dp(20));
+        parametersPage.setPadding(dp(18), dp(14), dp(18), dp(20));
+        recordingScroll.addView(recordingPage);
+        parametersScroll.addView(parametersPage);
+        pages.addView(recordingScroll);
+        pages.addView(parametersScroll);
+        settings = recordingPage;
+        scroll = recordingScroll;
+        add(recordingPage, pageHeader(R.string.page_record_title), 0);
+        add(parametersPage, pageHeader(R.string.page_settings_title), 0);
         LinearLayout heroShell = column();
-        LinearLayout identity = row();
-        identity.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout names = column();
-        TextView brand = text(0, 32, true, R.color.steady_text);
-        brand.setText("FrameLoop");
-        brand.setAccessibilityHeading(true);
-        add(names, brand, 0);
-        TextView subtitle = text(R.string.studio_eyebrow, 14, false, R.color.steady_muted);
-        add(names, subtitle, 1);
-        creditsLink = new TextView(this);
-        creditsLink.setText(R.string.credits_title);
-        creditsLink.setTextSize(16);
-        creditsLink.setMinHeight(dp(46));
-        creditsLink.setMinWidth(dp(150));
-        creditsLink.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        creditsLink.setTextColor(getColor(R.color.steady_accent));
-        creditsLink.setGravity(Gravity.CENTER);
-        creditsLink.setPadding(dp(16), dp(8), dp(16), dp(8));
-        creditsLink.setBackground(ripple(rounded(R.color.steady_selected, 15)));
-        creditsLink.setClickable(true);
-        creditsLink.setFocusable(true);
-        creditsLink.setContentDescription(getString(R.string.credits_open_description));
-        creditsLink.setOnClickListener(v -> startActivity(new Intent(this, CreditsActivity.class)));
-        LinearLayout.LayoutParams creditsParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        creditsParams.topMargin = dp(6);
-        names.addView(creditsLink, creditsParams);
-        addChoice(identity, names, 1);
-        ImageView mark = new ImageView(this);
-        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        mark.setImageResource(R.mipmap.ic_launcher_round);
-        LinearLayout.LayoutParams markSize = new LinearLayout.LayoutParams(dp(48), dp(48));
-        markSize.setMarginStart(dp(12));
-        identity.addView(mark, markSize);
-        add(heroShell, identity, 0);
-
         LinearLayout status = column();
         status.setBackground(rounded(R.color.steady_status_surface, 22));
         status.setPadding(dp(16), dp(13), dp(16), dp(14));
@@ -303,6 +280,17 @@ public final class MainActivity extends Activity {
         addChoice(lastActions, share, 1);
         add(status, lastActions, 4);
 
+        LinearLayout summary = card(R.color.steady_surface);
+        add(summary, text(R.string.page_current_setup, 14, true, R.color.steady_muted), 0);
+        homeSummary = text(0, 18, true, R.color.steady_text);
+        add(summary, homeSummary, 8);
+        homeCapability = note(R.string.config_checking);
+        add(summary, homeCapability, 5);
+        Button editSetup = secondaryButton(R.string.page_edit_setup);
+        editSetup.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        editSetup.setOnClickListener(v -> showPage(1));
+        add(summary, editSetup, 4);
+        settings = parametersPage;
         LinearLayout scopeCard = section(R.string.capture_scope_title);
         LinearLayout scopeOptions = row();
         appScope = choiceButton();
@@ -321,7 +309,6 @@ public final class MainActivity extends Activity {
         String initialFps = draft.getString(FPS, "30");
         int parsedFps = boundedInt(initialFps, 1, 120);
         customFps = draft.getBoolean(FPS_CUSTOM, parsedFps != 30 && parsedFps != 60);
-        advancedOpen = draft.getBoolean(ADVANCED_OPEN, false);
 
         LinearLayout quality = section(R.string.quality_section);
         LinearLayout qualityRow = row();
@@ -378,6 +365,7 @@ public final class MainActivity extends Activity {
         chooseAudioApp = secondaryButton(R.string.video_audio_target_choose);
         chooseAudioApp.setOnClickListener(v -> pickVideoAudioApp());
         add(sound, chooseAudioApp, 3);
+        settings = recordingPage;
         LinearLayout quick = card(R.color.steady_surface);
         floatingSwitch = new Switch(this);
         floatingSwitch.setText(R.string.overlay_title);
@@ -390,6 +378,7 @@ public final class MainActivity extends Activity {
         floatingNote = note(R.string.overlay_note);
         add(quick, floatingNote, 0);
 
+        settings = parametersPage;
         LinearLayout saving = section(R.string.save_location_title);
         LinearLayout destinations = row();
         galleryLocation = choiceButton();
@@ -409,16 +398,11 @@ public final class MainActivity extends Activity {
         saveLocationNote = note(0);
         add(saving, saveLocationNote, 6);
 
-        LinearLayout advanced = card(R.color.steady_surface);
-        advancedToggle = secondaryButton(R.string.advanced_expand);
-        advancedToggle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        advancedToggle.setTextSize(16);
-        advancedToggle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        advancedToggle.setOnClickListener(v -> setAdvancedOpen(!advancedOpen));
-        add(advanced, advancedToggle, 0);
-        add(advanced, note(R.string.advanced_note), 0);
+        parameterFeedback = note(0);
+        parameterFeedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(parametersPage, parameterFeedback, 8);
         advancedPanel = column();
-        add(advanced, advancedPanel, 9);
+        add(parametersPage, advancedPanel, 0);
         LinearLayout common = parameterGroup(advancedPanel, R.string.config_picture_group);
         add(common, text(R.string.size_label, 15, true, R.color.steady_text), 6);
         LinearLayout sizeRow = row(), otherSizes = row();
@@ -510,6 +494,7 @@ public final class MainActivity extends Activity {
         notificationButton = secondaryButton(R.string.allow_notifications);
         notificationButton.setOnClickListener(v -> requestNotifications());
         add(notificationCard, notificationButton, 4);
+        settings = recordingPage;
         LinearLayout audioEntry = card(R.color.steady_surface);
         appAudioButton = choiceButton();
         appAudioButton.setText(R.string.app_audio_title);
@@ -517,6 +502,7 @@ public final class MainActivity extends Activity {
         add(audioEntry, appAudioButton, 0);
         add(audioEntry, note(R.string.video_and_audio_only_difference), 6);
 
+        settings = parametersPage;
         LinearLayout language = section(R.string.language_title);
         LinearLayout languages = row();
         chinese = choiceButton();
@@ -528,15 +514,16 @@ public final class MainActivity extends Activity {
         addChoice(languages, chinese, 1);
         addChoice(languages, english, 1);
         add(language, languages, 5);
-        setAdvancedOpen(advancedOpen);
+        advancedPanel.setVisibility(View.VISIBLE);
         formControls = new View[] {width, height, fps, bitrate, codec, rateMode, key, adaptive};
 
         LinearLayout footer = column();
+        recordingFooter = footer;
         footer.setBackgroundColor(getColor(R.color.steady_surface));
         footer.setPadding(dp(16), dp(8), dp(16), dp(10));
         View divider = new View(this);
         divider.setBackgroundColor(getColor(R.color.steady_outline));
-        root.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        footer.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
         feedback = note(0);
         feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         add(footer, feedback, 0);
@@ -547,14 +534,34 @@ public final class MainActivity extends Activity {
         primary.setOnClickListener(v -> onPrimaryClick());
         add(footer, primary, 0);
         add(root, footer, 0);
+        LinearLayout navigation = row();
+        navigation.setGravity(Gravity.CENTER);
+        navigation.setPadding(dp(18), dp(6), dp(18), dp(10));
+        navigation.setBackgroundColor(getColor(R.color.steady_surface));
+        recordingTab = choiceButton();
+        recordingTab.setText(R.string.page_record_tab);
+        recordingTab.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_tab_record, 0, 0);
+        recordingTab.setCompoundDrawablePadding(dp(3));
+        recordingTab.setMinHeight(dp(54));
+        recordingTab.setOnClickListener(v -> showPage(0));
+        parametersTab = choiceButton();
+        parametersTab.setText(R.string.page_settings_tab);
+        parametersTab.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_tab_settings, 0, 0);
+        parametersTab.setCompoundDrawablePadding(dp(3));
+        parametersTab.setMinHeight(dp(54));
+        parametersTab.setOnClickListener(v -> showPage(1));
+        addChoice(navigation, recordingTab, 1);
+        addChoice(navigation, parametersTab, 1);
+        add(root, navigation, 0);
         setContentView(root);
+        showPage(selectedPage);
         root.requestFocus(); // Do not summon the keyboard for the first entry.
     }
 
     private LinearLayout parameterGroup(LinearLayout parent, int headingId) {
         LinearLayout group = column();
         group.setPadding(dp(12), dp(12), dp(12), dp(12));
-        group.setBackground(rounded(R.color.steady_screen, 18));
+        group.setBackground(rounded(R.color.steady_surface, 22));
         TextView heading = text(headingId, 16, true, R.color.steady_text);
         heading.setAccessibilityHeading(true);
         add(group, heading, 0);
@@ -827,7 +834,6 @@ public final class MainActivity extends Activity {
         Bundle draft = new Bundle();
         draft.putInt(PRESET, resolution);
         draft.putBoolean(FPS_CUSTOM, customFps);
-        draft.putBoolean(ADVANCED_OPEN, advancedOpen);
         draft.putString(WIDTH, value(width));
         draft.putString(HEIGHT, value(height));
         draft.putString(FPS, value(fps));
@@ -888,10 +894,73 @@ public final class MainActivity extends Activity {
     }
 
     private void setAdvancedOpen(boolean open) {
-        if (advancedOpen && !open && advancedPanel.hasFocus()) clearEditorFocus();
-        advancedOpen = open;
-        advancedToggle.setText(open ? R.string.advanced_collapse : R.string.advanced_expand);
-        advancedPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (open) showPage(1);
+    }
+
+    private ScrollView pageScroll(int id) {
+        ScrollView view = new ScrollView(this);
+        view.setId(id);
+        view.setFillViewport(true);
+        view.setVerticalScrollBarEnabled(false);
+        view.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return view;
+    }
+
+    private LinearLayout pageHeader(int subtitleId) {
+        LinearLayout header = column();
+        TextView name = text(0, 29, true, R.color.steady_text);
+        name.setText("FrameLoop");
+        name.setAccessibilityHeading(true);
+        add(header, name, 0);
+        add(header, text(subtitleId, 15, false, R.color.steady_muted), 3);
+        LinearLayout credits = row();
+        credits.setGravity(Gravity.CENTER_VERTICAL);
+        credits.setPadding(dp(15), dp(11), dp(12), dp(11));
+        credits.setMinimumHeight(dp(68));
+        credits.setBackground(ripple(rounded(R.color.steady_selected, 20)));
+        credits.setClickable(true);
+        credits.setFocusable(true);
+        credits.setContentDescription(getString(R.string.credits_open_description));
+        credits.setOnClickListener(v -> startActivity(new Intent(this, CreditsActivity.class)));
+        TextView symbol = text(0, 23, true, R.color.steady_accent);
+        symbol.setText("♡");
+        symbol.setGravity(Gravity.CENTER);
+        credits.addView(symbol, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        LinearLayout labels = column();
+        add(labels, text(R.string.credits_page_title, 17, true, R.color.steady_accent), 0);
+        add(labels, text(R.string.page_credits_caption, 12, false, R.color.steady_muted), 3);
+        addChoice(credits, labels, 1);
+        TextView arrow = text(0, 27, false, R.color.steady_accent);
+        arrow.setText("›");
+        credits.addView(arrow);
+        add(header, credits, 15);
+        return header;
+    }
+
+    private void showPage(int page) {
+        if (recordingScroll == null) return;
+        int nextPage = page == 1 ? 1 : 0;
+        boolean changed = selectedPage != nextPage;
+        selectedPage = nextPage;
+        clearEditorFocus();
+        recordingScroll.setVisibility(selectedPage == 0 ? View.VISIBLE : View.GONE);
+        parametersScroll.setVisibility(selectedPage == 1 ? View.VISIBLE : View.GONE);
+        recordingFooter.setVisibility(selectedPage == 0 ? View.VISIBLE : View.GONE);
+        recordingTab.setSelected(selectedPage == 0);
+        parametersTab.setSelected(selectedPage == 1);
+        recordingTab.setCompoundDrawableTintList(ColorStateList.valueOf(getColor(selectedPage == 0 ? R.color.steady_accent : R.color.steady_muted)));
+        parametersTab.setCompoundDrawableTintList(ColorStateList.valueOf(getColor(selectedPage == 1 ? R.color.steady_accent : R.color.steady_muted)));
+        scroll = selectedPage == 0 ? recordingScroll : parametersScroll;
+        if (changed) {
+            scroll.setAlpha(0.5f);
+            scroll.animate().alpha(1f).setDuration(160).start();
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (selectedPage != 0) showPage(0);
+        else super.onBackPressed();
     }
 
     private void applyProfile(QualityPresets.Profile profile) {
@@ -937,7 +1006,11 @@ public final class MainActivity extends Activity {
         RecordingConfig request = videoRequest(adaptive.isChecked());
         if (request != null) request = orientedPreview(request);
         final int generation = previewGeneration;
-        if (request == null) { capabilityNote.setText(R.string.config_input_needed); return; }
+        if (request == null) {
+            capabilityNote.setText(R.string.config_input_needed);
+            homeCapability.setText(R.string.config_input_needed);
+            return;
+        }
         capabilityNote.setText(R.string.config_checking);
         final RecordingConfig previewRequest = request;
         if (capabilities.isShutdown()) return;
@@ -955,6 +1028,8 @@ public final class MainActivity extends Activity {
                     capabilityNote.setText(getString(R.string.config_device_result, shortVideoDescription(result)));
                     capabilityNote.setTextColor(getColor(R.color.steady_accent));
                 }
+                homeCapability.setText(capabilityNote.getText());
+                homeCapability.setTextColor(capabilityNote.getCurrentTextColor());
             });
         });
     }
@@ -1080,6 +1155,10 @@ public final class MainActivity extends Activity {
         String[] resolutionNames = getResources().getStringArray(R.array.size_presets);
         qualityValue.setText(tenths < 0 || selectedFps < 0 ? getString(R.string.quality_bitrate_invalid)
                 : getString(R.string.studio_quality_summary, resolutionNames[resolution], Integer.toString(selectedFps), formatBitrate(tenths)));
+        if (homeSummary != null) {
+            String[] sources = getResources().getStringArray(R.array.audio_sources);
+            homeSummary.setText(qualityValue.getText() + "\n" + sources[audioSource]);
+        }
         for (int option = 0; option < audioChoices.length; option++) audioChoices[option].setSelected(audioSource == option);
         renderVideoAudioSelection();
         if (tenths < 0) storageNote.setText(R.string.storage_unavailable);
@@ -1270,7 +1349,9 @@ public final class MainActivity extends Activity {
         try { supported = VideoEncoder.preview(orientedPreview(config)); }
         catch (RuntimeException unavailable) { supported = null; }
         if (supported == null) {
+            showPage(1);
             showFeedback(R.string.config_no_match, true);
+            capabilityNote.setText(R.string.config_no_match);
             matchDevice.setVisibility(View.VISIBLE);
             return;
         }
@@ -1688,6 +1769,10 @@ public final class MainActivity extends Activity {
     private void renderFeedback() {
         feedback.setTextColor(getColor(feedbackError ? R.color.steady_danger : R.color.steady_muted));
         showText(feedback, feedbackId == 0 ? null : getString(feedbackId));
+        if (parameterFeedback != null) {
+            parameterFeedback.setTextColor(getColor(feedbackError ? R.color.steady_danger : R.color.steady_muted));
+            showText(parameterFeedback, feedbackId == 0 ? null : getString(feedbackId));
+        }
     }
 
     private static void showText(TextView view, String text) {

@@ -4,7 +4,13 @@
 
 > 开源、免费；Android 10+。源码适用仓库的 [MPL 2.0 许可证](LICENSE)。当前项目使用gpt辅助开发
 
-Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.4.apk` 后，设置录制参数并点「开始录制」，在 Android 弹窗中授权要共享的屏幕或应用。回到 FrameLoop或通过通知栏停止。完成后可打开或分享视频，默认文件保存在 `Movies/稳录`。
+Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.5.apk` 后，设置录制参数并点「开始录制」，在 Android 弹窗中授权要共享的屏幕或应用。回到 FrameLoop或通过通知栏停止。完成后可打开或分享视频，默认文件保存在 `Movies/稳录`。
+
+## 1.9.5 两页导航
+
+页面按「录制 / 参数」拆分，底部固定两个导航入口。第一页显示录制状态、当前配置摘要、悬浮球和独立录音入口；第二页集中设置录制范围、画质、声音、保存位置和编码细节。两页顶部都提供更显眼的「致谢名单」卡片。切页不开始、停止或重新授权录制；参数页返回键先返回录制页。
+
+设计参考 [COUI Scaffold](https://suqi8.github.io/coui/zh_CN/components/scaffold) 与 [NavigationBar](https://suqi8.github.io/coui/zh_CN/components/navigationbar)，此项目仍采用原生 Android Views，不是 COUI Compose 库集成，也不复制上游代码。
 
 ## 1.9.4 配置和界面
 
@@ -35,7 +41,7 @@ Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.4.a
 
 ## 应用选择
 
-1.9.4 把「录屏时仅录指定应用声音」与「单应用录音」的应用列表统一为可搜索选择器。输入应用名称或包名可立即筛选多个关键词；大图标和主标题便于辨认，包名保留作次级信息，已选应用会标记。搜索只筛选可用的应用，不会扩大 Android 对其他应用的可见范围。
+1.9.5 把「录屏时仅录指定应用声音」与「单应用录音」的应用列表统一为可搜索选择器。输入应用名称或包名可立即筛选多个关键词；大图标和主标题便于辨认，包名保留作次级信息，已选应用会标记。搜索只筛选可用的应用，不会扩大 Android 对其他应用的可见范围。
 
 ## 首页怎么选
 
@@ -128,7 +134,7 @@ python3 tools/test-locales.py
 sh tools/test-picker.sh
 sh tools/test-encoder.sh
 sh tools/build-apk.sh
-sh tools/verify-apk.sh ../FrameLoop-1.9.4.apk
+sh tools/verify-apk.sh ../FrameLoop-1.9.5.apk
 ```
 
 `build-apk.sh --help` 列出环境变量和输出路径选项。APK 使用专用本地测试签名。项目还可以在 Android Studio 里用 JDK 17 或 21、Gradle 8.9 和 Android SDK 34 打开。构建 debug 包前用 `sh tools/build-apk.sh --init-signing` 初始化测试签名。

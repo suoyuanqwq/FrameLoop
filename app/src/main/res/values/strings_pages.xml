@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="page_record_title">屏幕录制</string>
+ <string name="page_settings_title">录制参数</string>
+ <string name="page_record_tab">录制</string>
+ <string name="page_settings_tab">参数</string>
+ <string name="page_current_setup">当前配置</string>
+ <string name="page_edit_setup">调整录制参数　›</string>
+ <string name="page_credits_caption">感谢帮助改进 FrameLoop 的酷友</string>
+</resources>

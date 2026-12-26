@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="page_record_title">Screen recorder</string>
+ <string name="page_settings_title">Recording settings</string>
+ <string name="page_record_tab">Record</string>
+ <string name="page_settings_tab">Settings</string>
+ <string name="page_current_setup">Current setup</string>
+ <string name="page_edit_setup">Adjust recording settings　›</string>
+ <string name="page_credits_caption">Thanks to the people improving FrameLoop</string>
+</resources>

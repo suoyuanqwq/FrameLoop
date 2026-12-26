@@ -10,4 +10,5 @@
     <item type="id" name="key_interval" />
     <item type="id" name="audio_source" />
     <item type="id" name="adaptive" />
+    <item type="id" name="recording_scroll" />
 </resources>
