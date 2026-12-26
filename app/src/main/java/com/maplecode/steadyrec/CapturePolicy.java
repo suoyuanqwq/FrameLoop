@@ -44,6 +44,18 @@ final class CapturePolicy {
         if (adaptive) for (int f : LOWER_RATES) if (f < fps && (f >= 30) == fast) out.add(new SizeRate(w, h, f));
     }
 
+    /** Basic 4:2:0 pixel-grid normalization, not a quality fallback. Preset/system
+     * aspect calculations can produce odd dimensions (e.g. 1080x2375). Round down
+     * by at most one pixel even in nonadaptive mode. Preview exposes that concrete
+     * size to the UI. All other strict parameters remain exact; stricter vendor
+     * alignment still requires adaptive=true. */
+    static int normalizePixels(int requested) {
+        if (requested < RecordingConfig.MIN_DIMENSION || requested > RecordingConfig.MAX_DIMENSION) return 0;
+        return requested & ~1;
+    }
+
+    /** Vendor alignment: strict mode rejects further rounding beyond the basic
+     * pixel grid. Adaptive mode may choose the nearest vendor-supported multiple. */
     static int align(int requested, int alignment, boolean adaptive) {
         if (alignment <= 0 || requested < RecordingConfig.MIN_DIMENSION) return 0;
         if (requested % alignment == 0) return requested;

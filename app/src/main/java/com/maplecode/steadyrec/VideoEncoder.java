@@ -11,6 +11,8 @@ import android.view.Surface;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -40,7 +42,6 @@ final class VideoEncoder implements AutoCloseable {
         final boolean hardware;
         final MediaCodecInfo.VideoCapabilities video;
         final MediaCodecInfo.EncoderCapabilities encoder;
-        int rateConfidence;
         Capability(MediaCodecInfo info, String mime, MediaCodecInfo.CodecCapabilities type) {
             this.mime = mime;
             name = info.getName();
@@ -56,49 +57,77 @@ final class VideoEncoder implements AutoCloseable {
         Candidate(Capability cap, RecordingConfig config) { this.cap = cap; this.config = config; }
     }
 
-    static VideoEncoder open(RecordingConfig request, Cancel cancel) throws IOException {
-        List<Capability> caps = new ArrayList<>();
-        MediaCodecInfo[] all = new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos();
-        addCapabilities(caps, all, request.mime);
-        if (request.adaptive && RecordingConfig.HEVC.equals(request.mime)) addCapabilities(caps, all, RecordingConfig.AVC);
-        for (Capability cap : caps) cap.rateConfidence = confidence(cap, request);
-        // Stable sort within a MIME group; don't switch codecs just because one vendor publishes more metadata.
-        caps.sort((a, b) -> a.mime.equals(b.mime) ? Integer.compare(b.rateConfidence, a.rateConfidence)
+    private static final Map<String, List<Capability>> CATALOG = new HashMap<>();
+
+    private static synchronized List<Capability> capabilities(String mime) {
+        List<Capability> cached = CATALOG.get(mime);
+        if (cached == null) {
+            cached = new ArrayList<>();
+            addCapabilities(cached, new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos(), mime);
+            CATALOG.put(mime, cached);
+        }
+        return cached;
+    }
+
+    /** Capability-only suggestion, not a guarantee that a vendor codec will configure/start.
+     * Uses precisely the same candidate ordering as open; never allocates a codec or Surface.
+     * Vendor catalog failures may propagate to the caller. */
+    static RecordingConfig preview(RecordingConfig request) {
+        List<Candidate> candidates = candidates(request, () -> false);
+        return candidates.isEmpty() ? null : candidates.get(0).config;
+    }
+
+    private static List<Candidate> candidates(RecordingConfig request, Cancel cancel) {
+        List<Capability> caps = new ArrayList<>(capabilities(request.mime));
+        if (request.adaptive && RecordingConfig.HEVC.equals(request.mime)) caps.addAll(capabilities(RecordingConfig.AVC));
+        Map<Capability, Integer> scores = new HashMap<>();
+        for (Capability cap : caps) scores.put(cap, confidence(cap, request));
+        // Sort a private list, never mutate cached capabilities (preview can run concurrently).
+        caps.sort((a, b) -> a.mime.equals(b.mime) ? Integer.compare(scores.get(b), scores.get(a))
                 : a.mime.equals(request.mime) ? -1 : 1);
         List<CapturePolicy.SizeRate> variants = CapturePolicy.variants(request.width, request.height, request.fps, request.adaptive);
-        Exception last = null;
-        int supported = 0;
+        List<Candidate> result = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (boolean preferHardware : new boolean[]{true, false}) {
-            int trials = 0;
-            int maxTrials = preferHardware ? MAX_HW_TRIALS : MAX_SW_TRIALS;
+        for (boolean hardware : new boolean[]{true, false}) {
+            int count = 0;
+            int limit = hardware ? MAX_HW_TRIALS : MAX_SW_TRIALS;
             profiles: for (CapturePolicy.SizeRate size : variants) {
-                // Test the requested rate-control mode on each suitable component first.
                 for (int ratePass = 0; ratePass < (request.adaptive ? 2 : 1); ratePass++) {
                     for (Capability cap : caps) {
-                        if (cancel.requested()) throw new IOException(AppLanguage.text(R.string.engine_recording_cancelled));
-                        if (cap.hardware != preferHardware) continue;
+                        if (cancel.requested()) return result;
+                        if (cap.hardware != hardware) continue;
                         Candidate c = select(cap, size, request, ratePass == 0 ? request.rateMode : 1 - request.rateMode);
-                        if (c == null) continue;
-                        RecordingConfig p = c.config;
-                        String key = cap.name + "/" + p.mime + "/" + p.width + "/" + p.height + "/" + p.fps + "/" + p.bitrate + "/" + p.rateMode;
-                        if (!seen.add(key)) continue;
-                        supported++;
-                        if (trials++ >= maxTrials) break profiles;
-                        for (int hints = 2; hints >= (request.adaptive ? 0 : 1); hints--) {
-                            if (cancel.requested()) throw new IOException(AppLanguage.text(R.string.engine_recording_cancelled));
-                            try {
-                                return start(c, hints);
-                            } catch (IOException | RuntimeException failure) {
-                                Log.w(TAG, "Codec initialization failed: " + key + " (hints=" + hints + ")", failure);
-                                last = failure;
-                            }
-                        }
+                        if (c == null || !seen.add(key(c))) continue;
+                        if (count++ >= limit) break profiles;
+                        result.add(c);
                     }
                 }
             }
         }
-        if (supported == 0) throw new IOException(AppLanguage.text(R.string.engine_video_unsupported));
+        return result;
+    }
+
+    private static String key(Candidate c) {
+        RecordingConfig p = c.config;
+        return c.cap.name + "/" + p.mime + "/" + p.width + "/" + p.height + "/" + p.fps + "/" + p.bitrate + "/" + p.rateMode;
+    }
+
+    static VideoEncoder open(RecordingConfig request, Cancel cancel) throws IOException {
+        List<Candidate> candidates = candidates(request, cancel);
+        Exception last = null;
+        for (Candidate c : candidates) {
+            for (int hints = 2; hints >= (request.adaptive ? 0 : 1); hints--) {
+                if (cancel.requested()) throw new IOException(AppLanguage.text(R.string.engine_recording_cancelled));
+                try {
+                    return start(c, hints);
+                } catch (IOException | RuntimeException failure) {
+                    Log.w(TAG, "Codec initialization failed: " + key(c) + " (hints=" + hints + ")", failure);
+                    last = failure;
+                }
+            }
+        }
+        if (cancel.requested()) throw new IOException(AppLanguage.text(R.string.engine_recording_cancelled));
+        if (candidates.isEmpty()) throw new IOException(AppLanguage.text(R.string.engine_video_unsupported));
         throw new IOException(AppLanguage.text(R.string.engine_video_start_failed), last);
     }
 
@@ -121,8 +150,8 @@ final class VideoEncoder implements AutoCloseable {
     private static int confidence(Capability cap, RecordingConfig request) {
         if (!cap.hardware) return 0;
         try {
-            int w = CapturePolicy.align(request.width, cap.video.getWidthAlignment(), request.adaptive);
-            int h = CapturePolicy.align(request.height, cap.video.getHeightAlignment(), request.adaptive);
+            int w = CapturePolicy.align(CapturePolicy.normalizePixels(request.width), cap.video.getWidthAlignment(), request.adaptive);
+            int h = CapturePolicy.align(CapturePolicy.normalizePixels(request.height), cap.video.getHeightAlignment(), request.adaptive);
             if (w <= 0 || h <= 0 || !cap.video.areSizeAndRateSupported(w, h, request.fps)) return 0;
             List<PerformancePoint> points = cap.video.getSupportedPerformancePoints();
             if (points != null && !points.isEmpty()) {
@@ -136,10 +165,13 @@ final class VideoEncoder implements AutoCloseable {
 
     private static Candidate select(Capability cap, CapturePolicy.SizeRate size, RecordingConfig request, int mode) {
         try {
-            int w = CapturePolicy.align(size.width, cap.video.getWidthAlignment(), request.adaptive);
-            int h = CapturePolicy.align(size.height, cap.video.getHeightAlignment(), request.adaptive);
+            int w = CapturePolicy.align(CapturePolicy.normalizePixels(size.width), cap.video.getWidthAlignment(), request.adaptive);
+            int h = CapturePolicy.align(CapturePolicy.normalizePixels(size.height), cap.video.getHeightAlignment(), request.adaptive);
             if (w == 0 || h == 0) return null;
             if (!cap.hardware && !CapturePolicy.softwareBudget(w, h, size.fps)) return null;
+            // Query the exact orientation that configure() will receive. A positive
+            // (h,w) query does NOT prove (w,h) works; no rotated-report OR shortcut.
+            // Adaptive mode can try smaller directly-supported canvases instead.
             if (!cap.video.areSizeAndRateSupported(w, h, size.fps)) return null;
             if (!cap.encoder.isBitrateModeSupported(androidRate(mode))) return null;
             Range<Integer> bps = cap.video.getBitrateRange();

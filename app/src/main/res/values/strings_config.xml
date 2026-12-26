@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="config_checking">正在检查设备编码能力…</string>
+ <string name="config_input_needed">请先填写有效的分辨率、帧率和码率。</string>
+ <string name="config_no_match">当前参数不受设备支持。点「匹配设备参数」或选择画质档重置。</string>
+ <string name="config_match_device">匹配设备参数</string>
+ <string name="config_device_result">设备可用：%1$s</string>
+ <string name="config_applied">已套用设备支持的参数，未改变声音来源。</string>
+ <string name="config_picture_group">画面与流畅度</string>
+ <string name="config_compression_group">清晰度与压缩</string>
+ <string name="config_compatibility_group">设备兼容性</string>
+ <string name="config_show_details">查看上次录制详情</string>
+ <string name="config_hide_details">收起详情</string>
+ <string name="config_decrease">减小%1$s</string>
+ <string name="config_increase">增大%1$s</string>
+</resources>

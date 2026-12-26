@@ -92,7 +92,14 @@ public final class MainActivity extends Activity {
     private TextView qualityValue, dimensionsNote, geometryNote, storageNote, bitrateNote, soundNote;
     private TextView statusTitle, statusMessage, statusDetail, elapsed, feedback;
     private Button primary, notificationButton, advancedToggle, galleryLocation, folderLocation, appAudioButton;
-    private TextView saveLocationNote;
+    private TextView saveLocationNote, capabilityNote;
+    private Button detailsToggle;
+    private boolean showDetails;
+    private final java.util.ArrayList<View> parameterSteppers = new java.util.ArrayList<>();
+    private Button matchDevice;
+    private int previewGeneration;
+    private final java.util.concurrent.ExecutorService capabilities = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final Runnable previewTask = this::previewDevice;
     private Button[] profileButtons, resolutionButtons, fpsButtons, bitrateButtons;
     private GradientDrawable primaryFill;
     private View[] formControls;
@@ -162,10 +169,12 @@ public final class MainActivity extends Activity {
         AppAudioService.removeListener(appAudioListener);
         FloatingControlService.removeListener(floatingListener);
         handler.removeCallbacks(ticker);
+        handler.removeCallbacks(previewTask);
         super.onStop();
     }
 
     @Override protected void onDestroy() {
+        capabilities.shutdownNow();
         if (!isChangingConfigurations() && suppressingFloating) FloatingControlService.suppressForHomeConsent(false);
         super.onDestroy();
     }
@@ -237,11 +246,13 @@ public final class MainActivity extends Activity {
         add(names, subtitle, 1);
         creditsLink = new TextView(this);
         creditsLink.setText(R.string.credits_title);
-        creditsLink.setTextSize(13);
+        creditsLink.setTextSize(16);
+        creditsLink.setMinHeight(dp(46));
+        creditsLink.setMinWidth(dp(150));
         creditsLink.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         creditsLink.setTextColor(getColor(R.color.steady_accent));
         creditsLink.setGravity(Gravity.CENTER);
-        creditsLink.setPadding(dp(10), dp(5), dp(10), dp(5));
+        creditsLink.setPadding(dp(16), dp(8), dp(16), dp(8));
         creditsLink.setBackground(ripple(rounded(R.color.steady_selected, 15)));
         creditsLink.setClickable(true);
         creditsLink.setFocusable(true);
@@ -272,6 +283,10 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         statusMessage = text(0, 13, false, R.color.steady_muted);
         add(status, statusMessage, 7);
+        detailsToggle = secondaryButton(R.string.config_show_details);
+        detailsToggle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        detailsToggle.setOnClickListener(v -> { showDetails = !showDetails; renderState(); });
+        add(status, detailsToggle, 0);
         statusDetail = text(0, 12, false, R.color.steady_muted);
         add(status, statusDetail, 4);
         elapsed = text(0, 27, true, R.color.steady_text);
@@ -326,7 +341,13 @@ public final class MainActivity extends Activity {
         }
         add(quality, qualityRow, 8);
         qualityValue = note(0);
-        add(quality, qualityValue, 5);
+        add(quality, qualityValue, 8);
+        capabilityNote = note(R.string.config_checking);
+        add(quality, capabilityNote, 6);
+        matchDevice = secondaryButton(R.string.config_match_device);
+        matchDevice.setBackground(ripple(rounded(R.color.steady_selected, 14)));
+        matchDevice.setOnClickListener(v -> matchDevice());
+        add(quality, matchDevice, 8);
 
 
         LinearLayout sound = section(R.string.audio_label);
@@ -398,8 +419,8 @@ public final class MainActivity extends Activity {
         add(advanced, note(R.string.advanced_note), 0);
         advancedPanel = column();
         add(advanced, advancedPanel, 9);
-        LinearLayout common = advancedPanel;
-        add(common, text(R.string.size_label, 15, true, R.color.steady_text), 10);
+        LinearLayout common = parameterGroup(advancedPanel, R.string.config_picture_group);
+        add(common, text(R.string.size_label, 15, true, R.color.steady_text), 6);
         LinearLayout sizeRow = row(), otherSizes = row();
         String[] sizeLabels = getResources().getStringArray(R.array.size_presets);
         int[] order = {QualityPresets.P720, PRESET_1080, QualityPresets.P1440, PRESET_NATIVE, PRESET_CUSTOM};
@@ -448,10 +469,11 @@ public final class MainActivity extends Activity {
         add(common, fpsCustomField, 6);
         add(common, note(R.string.fps_note), 4);
 
-        bitrate = number(advancedPanel, R.id.video_bitrate, R.string.bitrate_label, R.string.bitrate_hint,
+        LinearLayout compression = parameterGroup(advancedPanel, R.string.config_compression_group);
+        bitrate = number(compression, R.id.video_bitrate, R.string.bitrate_label, R.string.bitrate_hint,
                 draft.getString(BITRATE), true, 0, View.NO_ID);
         storageNote = note(0);
-        add(advancedPanel, storageNote, 1);
+        add(compression, storageNote, 1);
         LinearLayout bitrateRow = row();
         bitrateButtons = new Button[QualityPresets.TIER_COUNT];
         for (int i = 0; i < bitrateButtons.length; i++) {
@@ -461,24 +483,25 @@ public final class MainActivity extends Activity {
             bitrateButtons[i] = button;
             addChoice(bitrateRow, button, 1);
         }
-        add(advancedPanel, bitrateRow, 6);
+        add(compression, bitrateRow, 6);
         bitrateNote = note(0);
-        add(advancedPanel, bitrateNote, 4);
-        codec = spinner(advancedPanel, R.id.video_codec, R.string.codec_label, R.array.video_codecs, draft.getInt(CODEC), 14);
-        add(advancedPanel, note(R.string.codec_note), 3);
-        rateMode = spinner(advancedPanel, R.id.bitrate_mode, R.string.rate_mode_label, R.array.rate_modes, draft.getInt(RATE), 14);
-        add(advancedPanel, note(R.string.rate_mode_note), 3);
-        key = number(advancedPanel, R.id.key_interval, R.string.key_label, R.string.key_hint,
+        add(compression, bitrateNote, 4);
+        codec = spinner(compression, R.id.video_codec, R.string.codec_label, R.array.video_codecs, draft.getInt(CODEC), 14);
+        add(compression, note(R.string.codec_note), 3);
+        rateMode = spinner(compression, R.id.bitrate_mode, R.string.rate_mode_label, R.array.rate_modes, draft.getInt(RATE), 14);
+        add(compression, note(R.string.rate_mode_note), 3);
+        key = number(compression, R.id.key_interval, R.string.key_label, R.string.key_hint,
                 draft.getString(KEY), false, 14, View.NO_ID);
-        add(advancedPanel, note(R.string.key_note), 3);
+        add(compression, note(R.string.key_note), 3);
+        LinearLayout compatibility = parameterGroup(advancedPanel, R.string.config_compatibility_group);
         adaptive = new Switch(this);
         adaptive.setId(R.id.adaptive);
         adaptive.setSaveEnabled(false);
         adaptive.setMinHeight(dp(48));
         adaptive.setText(R.string.adaptive_label);
         adaptive.setChecked(draft.getBoolean(ADAPTIVE));
-        add(advancedPanel, adaptive, 8);
-        add(advancedPanel, note(R.string.adaptive_note), 2);
+        add(compatibility, adaptive, 8);
+        add(compatibility, note(R.string.adaptive_note), 2);
 
         notificationCard = column();
         add(advancedPanel, notificationCard, 12);
@@ -526,6 +549,17 @@ public final class MainActivity extends Activity {
         add(root, footer, 0);
         setContentView(root);
         root.requestFocus(); // Do not summon the keyboard for the first entry.
+    }
+
+    private LinearLayout parameterGroup(LinearLayout parent, int headingId) {
+        LinearLayout group = column();
+        group.setPadding(dp(12), dp(12), dp(12), dp(12));
+        group.setBackground(rounded(R.color.steady_screen, 18));
+        TextView heading = text(headingId, 16, true, R.color.steady_text);
+        heading.setAccessibilityHeading(true);
+        add(group, heading, 0);
+        add(parent, group, 10);
+        return group;
     }
 
     private LinearLayout column() {
@@ -661,7 +695,9 @@ public final class MainActivity extends Activity {
         Spinner spinner = new Spinner(this, Spinner.MODE_DROPDOWN);
         spinner.setId(id);
         spinner.setSaveEnabled(false);
-        spinner.setMinimumHeight(dp(48));
+        spinner.setMinimumHeight(dp(52));
+        spinner.setBackground(ripple(rounded(R.color.steady_control, 13)));
+        spinner.setPadding(dp(10), dp(2), dp(8), dp(2));
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this, options,
                 android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -679,7 +715,8 @@ public final class MainActivity extends Activity {
         input.setSaveEnabled(false);
         input.setMinHeight(dp(48));
         input.setSingleLine(true);
-        input.setTextSize(16);
+        input.setTextSize(20);
+        input.setTypeface(Typeface.MONOSPACE);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | (decimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0));
         input.setImeOptions(nextId == View.NO_ID ? EditorInfo.IME_ACTION_DONE : EditorInfo.IME_ACTION_NEXT);
         if (nextId != View.NO_ID) input.setNextFocusForwardId(nextId);
@@ -689,8 +726,46 @@ public final class MainActivity extends Activity {
         input.setBackground(rounded(R.color.steady_control, 13));
         input.setPadding(dp(12), dp(8), dp(12), dp(8));
         input.setText(value);
-        add(parent, input, 0);
+        input.setSelectAllOnFocus(true);
+        input.setGravity(Gravity.CENTER);
+        LinearLayout editor = row();
+        editor.setGravity(Gravity.CENTER_VERTICAL);
+        Button minus = actionButton(24, 48);
+        minus.setText("−");
+        minus.setTextColor(getColor(R.color.steady_accent));
+        minus.setBackground(ripple(rounded(R.color.steady_control, 13)));
+        Button plus = actionButton(24, 48);
+        plus.setText("+");
+        plus.setTextColor(getColor(R.color.steady_accent));
+        plus.setBackground(ripple(rounded(R.color.steady_control, 13)));
+        minus.setContentDescription(getString(R.string.config_decrease, getString(label)));
+        plus.setContentDescription(getString(R.string.config_increase, getString(label)));
+        minus.setOnClickListener(v -> stepParameter(input, id, -1));
+        plus.setOnClickListener(v -> stepParameter(input, id, 1));
+        parameterSteppers.add(minus);
+        parameterSteppers.add(plus);
+        editor.addView(minus, new LinearLayout.LayoutParams(dp(44), dp(50)));
+        LinearLayout.LayoutParams numberParams = new LinearLayout.LayoutParams(0, dp(50), 1f);
+        numberParams.setMargins(dp(5), 0, dp(5), 0);
+        editor.addView(input, numberParams);
+        editor.addView(plus, new LinearLayout.LayoutParams(dp(44), dp(50)));
+        add(parent, editor, 4);
         return input;
+    }
+
+    private void stepParameter(EditText input, int id, int direction) {
+        if (formLocked) return;
+        if (id == R.id.video_bitrate) {
+            int n = bitrateTenths(value(input));
+            if (n < 0) n = 100;
+            input.setText(formatBitrate(Math.max(5, Math.min(1600, n + direction * 5))));
+        } else {
+            int min = id == R.id.output_width || id == R.id.output_height ? 64 : 1;
+            int max = id == R.id.target_fps ? 120 : id == R.id.key_interval ? 10 : 7680;
+            int n = boundedInt(value(input), min, max);
+            if (n < 0) n = min;
+            input.setText(Integer.toString(Math.max(min, Math.min(max, n + direction * (min == 64 ? 2 : 1)))));
+        }
     }
 
     private void bindForm() {
@@ -826,14 +901,99 @@ public final class MainActivity extends Activity {
             showFeedback(R.string.error_preset_size, true);
             return;
         }
-        int[] recommended = QualityPresets.bitrateTenths(size[0], size[1], profile.fps, usesHevc());
+        int[] recommended = QualityPresets.bitrateTenths(size[0], size[1], profile.fps, false);
         clearEditorFocus();
         updatingForm = true;
         resolution = profile.resolution;
+        codec.setSelection(0);
+        rateMode.setSelection(0);
+        key.setText("2");
+        adaptive.setChecked(true);
         customFps = false;
         fps.setText(Integer.toString(profile.fps));
         bitrate.setText(formatBitrate(recommended[profile.bitrateTier]));
         updatingForm = false;
+        onFormChanged();
+    }
+
+    private RecordingConfig videoRequest(boolean allowAdjustment) {
+        int[] size = estimatedSize();
+        int f = boundedInt(value(fps), 1, 120), b = bitrateTenths(value(bitrate));
+        int k = boundedInt(value(key), 1, 10);
+        if (!validSize(size) || f < 1 || b < 0 || k < 1) return null;
+        return new RecordingConfig(size[0], size[1], f, b * 100_000,
+                usesHevc() ? RecordingConfig.HEVC : RecordingConfig.AVC, chosen(rateMode, 0),
+                k, RecordingConfig.AUDIO_NONE, allowAdjustment);
+    }
+
+    private void schedulePreview() {
+        handler.removeCallbacks(previewTask);
+        previewGeneration++;
+        if (!isDestroyed() && !capabilities.isShutdown()) handler.postDelayed(previewTask, 250);
+    }
+
+    private void previewDevice() {
+        if (isDestroyed() || capabilities.isShutdown() || capabilityNote == null) return;
+        RecordingConfig request = videoRequest(adaptive.isChecked());
+        if (request != null) request = orientedPreview(request);
+        final int generation = previewGeneration;
+        if (request == null) { capabilityNote.setText(R.string.config_input_needed); return; }
+        capabilityNote.setText(R.string.config_checking);
+        final RecordingConfig previewRequest = request;
+        if (capabilities.isShutdown()) return;
+        capabilities.execute(() -> {
+            RecordingConfig actual;
+            try { actual = VideoEncoder.preview(previewRequest); }
+            catch (RuntimeException unavailable) { actual = null; }
+            final RecordingConfig result = actual;
+            handler.post(() -> {
+                if (isDestroyed() || generation != previewGeneration) return;
+                if (result == null) {
+                    capabilityNote.setText(R.string.config_no_match);
+                    capabilityNote.setTextColor(getColor(R.color.steady_danger));
+                } else {
+                    capabilityNote.setText(getString(R.string.config_device_result, shortVideoDescription(result)));
+                    capabilityNote.setTextColor(getColor(R.color.steady_accent));
+                }
+            });
+        });
+    }
+
+    private RecordingConfig orientedPreview(RecordingConfig c) {
+        if (!CaptureScope.prefersDisplay(this)) {
+            int hint = PlaybackTarget.orientationHint(this, audioPackage);
+            if (OrientationPolicy.shouldSwapForHint(c.width, c.height, hint)) return c.withSwappedDimensions();
+        }
+        return c;
+    }
+
+    private String shortVideoDescription(RecordingConfig c) {
+        return String.format(Locale.ROOT, "%d × %d · %d FPS · %.1f Mbps · %s / %s",
+                c.width, c.height, c.fps, c.bitrate / 1_000_000d,
+                RecordingConfig.HEVC.equals(c.mime) ? "H.265" : "H.264", c.rateMode == 1 ? "CBR" : "VBR");
+    }
+
+    private void matchDevice() {
+        if (formLocked) return;
+        RecordingConfig request = videoRequest(true);
+        if (request != null) request = orientedPreview(request);
+        if (request == null) { showFeedback(R.string.config_input_needed, true); return; }
+        RecordingConfig actual;
+        try { actual = VideoEncoder.preview(request); }
+        catch (RuntimeException unavailable) { actual = null; }
+        if (actual == null) { showFeedback(R.string.config_no_match, true); return; }
+        updatingForm = true;
+        resolution = PRESET_CUSTOM;
+        width.setText(Integer.toString(actual.width));
+        height.setText(Integer.toString(actual.height));
+        fps.setText(Integer.toString(actual.fps));
+        customFps = actual.fps != 30 && actual.fps != 60;
+        bitrate.setText(formatBitrate(Math.max(5, Math.round(actual.bitrate / 100_000f))));
+        codec.setSelection(RecordingConfig.HEVC.equals(actual.mime) ? 1 : 0);
+        rateMode.setSelection(actual.rateMode);
+        adaptive.setChecked(true);
+        updatingForm = false;
+        showFeedback(R.string.config_applied, false);
         onFormChanged();
     }
 
@@ -898,6 +1058,7 @@ public final class MainActivity extends Activity {
     }
 
     private void refreshEstimates() {
+        schedulePreview();
         boolean custom = resolution == PRESET_CUSTOM;
         dimensions.setVisibility(custom ? View.VISIBLE : View.GONE);
         fpsCustomField.setVisibility(customFps ? View.VISIBLE : View.GONE);
@@ -944,7 +1105,8 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < profiles.length; i++) {
             QualityPresets.Profile profile = profiles[i];
             profileButtons[i].setSelected(recommendationsReady && resolution == profile.resolution
-                    && selectedFps == profile.fps && tenths == recommended[profile.bitrateTier]);
+                    && selectedFps == profile.fps && tenths == recommended[profile.bitrateTier]
+                    && !usesHevc() && chosen(rateMode, 0) == 0 && adaptive.isChecked());
         }
     }
 
@@ -1104,6 +1266,14 @@ public final class MainActivity extends Activity {
         if (AppAudioService.busy()) { showFeedback(R.string.app_audio_active, true); return; }
         RecordingConfig config = validateForm();
         if (config == null) return;
+        RecordingConfig supported;
+        try { supported = VideoEncoder.preview(orientedPreview(config)); }
+        catch (RuntimeException unavailable) { supported = null; }
+        if (supported == null) {
+            showFeedback(R.string.config_no_match, true);
+            matchDevice.setVisibility(View.VISIBLE);
+            return;
+        }
         saveValidForm();
         clearEditorFocus();
         scroll.smoothScrollTo(0, 0);
@@ -1388,10 +1558,12 @@ public final class MainActivity extends Activity {
         chinese.setSelected(AppLanguage.CHINESE.equals(uiLanguage));
         english.setSelected(AppLanguage.ENGLISH.equals(uiLanguage));
         for (View control : formControls) control.setEnabled(!formLocked);
+        for (View control : parameterSteppers) control.setEnabled(!formLocked);
         for (Button[] choices : new Button[][] {profileButtons, resolutionButtons, fpsButtons}) {
             for (Button button : choices) button.setEnabled(!formLocked);
         }
         for (Button button : bitrateButtons) button.setEnabled(!formLocked && recommendationsReady);
+        matchDevice.setEnabled(!formLocked);
         notificationCard.setVisibility(canRequestNotifications() ? View.VISIBLE : View.GONE);
         notificationButton.setEnabled(!formLocked);
         boolean floatingEnabled = FloatingControlService.running();
@@ -1441,7 +1613,10 @@ public final class MainActivity extends Activity {
             message = getString(R.string.state_idle_message);
         }
         showText(statusMessage, message);
-        showText(statusDetail, showServiceText && matchingLanguage ? state.detail : null);
+        String detail = showServiceText && matchingLanguage ? state.detail : null;
+        detailsToggle.setVisibility(detail == null || detail.isEmpty() ? View.GONE : View.VISIBLE);
+        detailsToggle.setText(showDetails ? R.string.config_hide_details : R.string.config_show_details);
+        showText(statusDetail, showDetails ? detail : null);
         setTextIfChanged(primary, getText(button));
         primary.setEnabled(enabled);
         primaryFill.setColor(getColor(!enabled ? R.color.steady_button_disabled

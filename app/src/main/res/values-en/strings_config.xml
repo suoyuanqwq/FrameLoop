@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="config_checking">Checking device encoder capabilities…</string>
+ <string name="config_input_needed">Enter a valid resolution, frame rate and bitrate first.</string>
+ <string name="config_no_match">These settings are unsupported. Match your device or reset with a quality preset.</string>
+ <string name="config_match_device">Match device settings</string>
+ <string name="config_device_result">Device supports: %1$s</string>
+ <string name="config_applied">Applied supported settings. Audio source is unchanged.</string>
+ <string name="config_picture_group">Picture and frame rate</string>
+ <string name="config_compression_group">Quality and compression</string>
+ <string name="config_compatibility_group">Device compatibility</string>
+ <string name="config_show_details">Last recording details</string>
+ <string name="config_hide_details">Hide details</string>
+ <string name="config_decrease">Decrease %1$s</string>
+ <string name="config_increase">Increase %1$s</string>
+</resources>

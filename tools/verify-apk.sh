@@ -41,11 +41,11 @@ done
 manifest=$("$AAPT2" dump xmltree --file AndroidManifest.xml "$apk")
 attribute() { printf '%s\n' "$manifest" | grep -Eq "A: (android|http://schemas\.android\.com/apk/res/android):$1[^=]*=$2([[:space:]]|$)"; }
 printf '%s\n' "$manifest" | grep -Eq 'A: package="com\.maplecode\.steadyrec"([[:space:]]|$)' || fail 'package must be com.maplecode.steadyrec'
-attribute versionCode '(\(type 0x10\))?(0x0*10|16)' || fail 'versionCode must be 16'
-attribute versionName '"1\.9\.3"' || fail 'versionName must be 1.9.3'
+attribute versionCode '(\(type 0x10\))?(0x0*11|17)' || fail 'versionCode must be 17'
+attribute versionName '"1\.9\.4"' || fail 'versionName must be 1.9.4'
 attribute minSdkVersion '(\(type 0x10\))?(0x0*1[dD]|29)' || fail 'minSdk must be 29'
 attribute targetSdkVersion '(\(type 0x10\))?(0x0*22|34)' || fail 'targetSdk must be 34'
 
 "$APKSIGNER" verify --verbose --print-certs "$apk"
 "$ZIPALIGN" -c 4 "$apk"
-printf '%s\n' 'APK verified: com.maplecode.steadyrec 1.9.3 (16), minSdk 29 / targetSdk 34, signature and 4-byte ZIP alignment OK.'
+printf '%s\n' 'APK verified: com.maplecode.steadyrec 1.9.4 (17), minSdk 29 / targetSdk 34, signature and 4-byte ZIP alignment OK.'
