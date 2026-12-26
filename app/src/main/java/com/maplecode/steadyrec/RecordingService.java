@@ -10,6 +10,8 @@ import android.content.Intent;
 import android.content.Context;
 import android.content.pm.ServiceInfo;
 import android.net.Uri;
+import android.hardware.display.VirtualDisplay;
+import android.media.projection.MediaProjection;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -40,6 +42,7 @@ public final class RecordingService extends Service implements RecordingSession.
     private NotificationManager notifications;
     private PendingIntent stopNotificationAction, pauseNotificationAction, resumeNotificationAction;
     private boolean foreground, destroyed;
+    private int segments = 1;
 
     static RecorderState state() { return current; }
 
@@ -106,6 +109,7 @@ public final class RecordingService extends Service implements RecordingSession.
             }
             // Order matters on API 34+: consent -> startForeground(mediaProjection) -> getMediaProjection().
             activeId = ++nextSessionId;
+            segments = 1;
             startForeground(NOTIFICATION_ID, makeNotification(AppLanguage.text(R.string.notification_preparing), 0), type);
             foreground = true;
             if (AppAudioService.busy()) throw new IllegalStateException(AppLanguage.text(R.string.app_audio_active));
@@ -180,11 +184,25 @@ public final class RecordingService extends Service implements RecordingSession.
         if (!destroyed) updateNotification(AppLanguage.text(R.string.notification_saving), 0);
     }
 
+    @Override public void onHandoff(RecordingSession owner, RecordingConfig next, MediaProjection projection,
+                                    VirtualDisplay display, long elapsedMs) {
+        if (owner != session || owner != active || destroyed) {
+            try { display.release(); } catch (RuntimeException ignored) {}
+            try { projection.stop(); } catch (RuntimeException ignored) {}
+            return;
+        }
+        segments++;
+        session = new RecordingSession(getApplicationContext(), main, this, next, projection, display, elapsedMs);
+        active = session;
+        session.start();
+    }
+
     @Override public void onFinished(RecordingSession owner, String message, String detail, Uri uri, boolean error) {
         if (owner != session || owner != active) return;
         session = null;
         active = null;
         activeId = 0L;
+        if (segments > 1 && !error) message = AppLanguage.text(R.string.orientation_segments_saved, message, segments);
         RecorderResult.save(this, error, message, detail);
         if (!destroyed) {
             stopForegroundIfNeeded();

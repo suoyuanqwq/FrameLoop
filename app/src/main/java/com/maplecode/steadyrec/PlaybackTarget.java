@@ -2,6 +2,7 @@ package com.maplecode.steadyrec;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -55,6 +56,22 @@ final class PlaybackTarget {
             PackageManager pm = context.getPackageManager();
             return pm.getApplicationLabel(pm.getApplicationInfo(name, 0)).toString();
         } catch (PackageManager.NameNotFoundException | SecurityException inaccessible) { return null; }
+    }
+
+    /** Best-effort orientation declared by the selected app's activities; never a permission check. */
+    @SuppressWarnings("deprecation")
+    static int orientationHint(Context context, String packageName) {
+        if (packageName == null) return OrientationPolicy.UNKNOWN;
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(packageName, PackageManager.GET_ACTIVITIES);
+            ActivityInfo[] activities = info.activities;
+            if (activities == null || activities.length == 0) return OrientationPolicy.UNKNOWN;
+            int[] values = new int[activities.length];
+            for (int i = 0; i < activities.length; i++) values[i] = activities[i].screenOrientation;
+            return OrientationPolicy.declaredHint(values);
+        } catch (PackageManager.NameNotFoundException | SecurityException inaccessible) {
+            return OrientationPolicy.UNKNOWN;
+        }
     }
 
     static final class Target {

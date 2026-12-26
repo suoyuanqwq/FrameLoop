@@ -85,7 +85,7 @@ final class PcmInput implements AutoCloseable {
                     || record.getChannelCount() != channels || record.getAudioFormat() != AudioFormat.ENCODING_PCM_16BIT) {
                 throw new IOException(AppLanguage.text(R.string.engine_pcm_init_failed));
             }
-            PcmInput result = new PcmInput(record, microphone, rate, channels, mixed, mixed || targetUid != null);
+            PcmInput result = new PcmInput(record, microphone, rate, channels, mixed, mixed && microphone);
             ok = true;
             return result;
         } finally {
@@ -110,6 +110,9 @@ final class PcmInput implements AutoCloseable {
         long frames = 0L, nextTimestampUs = 0L, fullSinceUs = 0L;
         long lastReadUs = AudioTap.nowUs(), nextSilenceCheckUs = lastReadUs + 250_000L, silencedSinceUs = 0L;
         boolean timestampSeen = false, canCheckSilenced = watchReadProgress;
+        int chunkFrames = chunkBytes / bytesPerFrame;
+        PlaybackCadence cadence = new PlaybackCadence(rate, chunkFrames);
+        cadence.emitted(lastReadUs);
         int size = 0;
         PcmQueue.Slot slot = null;
         try {
@@ -153,7 +156,34 @@ final class PcmInput implements AutoCloseable {
                     }
                 }
                 if (n == 0) {
-                    if (watchReadProgress && now - lastReadUs >= (mixed ? NO_PROGRESS_US : 5 * NO_PROGRESS_US)) throw new IOException(AppLanguage.text(R.string.engine_pcm_empty));
+                    if (!microphone) {
+                        // PlaybackCapture legitimately returns no PCM while the source is idle,
+                        // loading, or being rerouted. Keep feeding real-time silence; never
+                        // tear down the audio track for a pause in playback.
+                        if (cadence.due(now)) {
+                            if (!mixed) {
+                                slot.data.clear();
+                                writeSilence(slot.data, chunkBytes);
+                                long pts = singleClock.pts(originUs, startUs, now, frames, chunkFrames);
+                                publish(slot, chunkBytes, pts);
+                                frames += chunkFrames;
+                                slot = null;
+                            } else {
+                                if (size == 0) slot.data.clear();
+                                slot.data.position(size);
+                                writeSilence(slot.data, chunkBytes - size);
+                                long pts = mixedClock.ptsUs(frames);
+                                publish(slot, chunkBytes, pts);
+                                frames += chunkFrames;
+                                size = 0;
+                                slot = null;
+                            }
+                            cadence.emitted(now);
+                        }
+                        LockSupport.parkNanos(3_000_000L);
+                        continue;
+                    }
+                    if (watchReadProgress && now - lastReadUs >= NO_PROGRESS_US) throw new IOException(AppLanguage.text(R.string.engine_pcm_empty));
                     LockSupport.parkNanos(3_000_000L);
                     continue;
                 }
@@ -186,6 +216,7 @@ final class PcmInput implements AutoCloseable {
                     frames += size / bytesPerFrame;
                     size = 0;
                     slot = null;
+                    cadence.emitted(now);
                 }
             }
         } catch (IOException | RuntimeException e) {
@@ -202,6 +233,10 @@ final class PcmInput implements AutoCloseable {
             LockSupport.unpark(consumer);
             stopAndRelease();
         }
+    }
+
+    private static void writeSilence(ByteBuffer buffer, int bytes) {
+        for (int i = 0; i < bytes; i++) buffer.put((byte) 0);
     }
 
     private void publish(PcmQueue.Slot slot, int size, long pts) {

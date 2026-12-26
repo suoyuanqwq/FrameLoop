@@ -85,7 +85,7 @@ public final class MainActivity extends Activity {
     private Switch adaptive, floatingSwitch;
     private Button appScope, screenScope, chinese, english;
     private String uiLanguage;
-    private TextView scopeNote;
+    private TextView scopeNote, creditsLink;
     private boolean displayConsent;
     private TextView floatingNote;
     private boolean waitingOverlay, suppressingFloating;
@@ -235,6 +235,22 @@ public final class MainActivity extends Activity {
         add(names, brand, 0);
         TextView subtitle = text(R.string.studio_eyebrow, 14, false, R.color.steady_muted);
         add(names, subtitle, 1);
+        creditsLink = new TextView(this);
+        creditsLink.setText(R.string.credits_title);
+        creditsLink.setTextSize(13);
+        creditsLink.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        creditsLink.setTextColor(getColor(R.color.steady_accent));
+        creditsLink.setGravity(Gravity.CENTER);
+        creditsLink.setPadding(dp(10), dp(5), dp(10), dp(5));
+        creditsLink.setBackground(ripple(rounded(R.color.steady_selected, 15)));
+        creditsLink.setClickable(true);
+        creditsLink.setFocusable(true);
+        creditsLink.setContentDescription(getString(R.string.credits_open_description));
+        creditsLink.setOnClickListener(v -> startActivity(new Intent(this, CreditsActivity.class)));
+        LinearLayout.LayoutParams creditsParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        creditsParams.topMargin = dp(6);
+        names.addView(creditsLink, creditsParams);
         addChoice(identity, names, 1);
         ImageView mark = new ImageView(this);
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

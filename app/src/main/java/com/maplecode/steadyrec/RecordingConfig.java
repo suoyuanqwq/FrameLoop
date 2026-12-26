@@ -61,6 +61,10 @@ final class RecordingConfig {
                 intent.getBooleanExtra(PREFIX + "auto", false), intent.getStringExtra(PREFIX + "audio_package"));
     }
 
+    RecordingConfig withSwappedDimensions() {
+        return new RecordingConfig(height, width, fps, bitrate, mime, rateMode, keyInterval, audioSource, adaptive, audioPackage);
+    }
+
     boolean usesMicrophone() { return audioSource == AUDIO_MIC || audioSource == AUDIO_MIXED; }
 
     String describe() { return describe(audioSource); }

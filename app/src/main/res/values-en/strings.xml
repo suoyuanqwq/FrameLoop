@@ -26,7 +26,7 @@
     <string name="size_estimate">Approx. %1$d × %2$d px</string>
     <string name="size_custom">Fixed canvas: %1$d × %2$d px</string>
     <string name="size_custom_missing">Enter a valid width and height.</string>
-    <string name="rotation_note">Presets keep the screen aspect ratio. If you rotate while recording, the picture scales to fit, with borders if needed.</string>
+    <string name="rotation_note">Matches the target app orientation before recording starts. After that the canvas is fixed; rotation scales to fit with borders if needed.</string>
     <string name="rotation_custom_note">The output size stays fixed. The image scales without stretching, with borders if needed.</string>
     <string name="fps_label">Target frame rate</string>
     <string name="fps_30">30 FPS</string>

@@ -26,7 +26,7 @@
     <string name="size_estimate">预计 %1$d × %2$d px</string>
     <string name="size_custom">固定画布 %1$d × %2$d px</string>
     <string name="size_custom_missing">请填写有效的输出宽度和高度。</string>
-    <string name="rotation_note">预设保持屏幕比例；录制中旋转时等比缩放，必要时留边。</string>
+    <string name="rotation_note">开录前自动适配目标应用横竖屏；开始后画布固定，旋转时等比缩放，必要时留边。</string>
     <string name="rotation_custom_note">固定宽高；内容等比缩放，比例不同时留边。</string>
     <string name="fps_label">目标帧率</string>
     <string name="fps_30">30 FPS</string>

@@ -15,6 +15,7 @@ public final class MixAudioTest {
         monoPlaybackFallback();
         availabilityAndStop();
         sourceClock();
+        playbackCadence();
         System.out.println("MixAudioTest passed");
     }
 
@@ -117,6 +118,20 @@ public final class MixAudioTest {
                 eq(frame, PcmMixer.frameAt(CaptureTimeline.framesToUs(frame, rate), rate), "frame/PTS rounding at " + rate);
             }
         }
+    }
+
+    private static void playbackCadence() {
+        PlaybackCadence cadence = new PlaybackCadence(RATE, CHUNK);
+        eq(10_000, CaptureTimeline.framesToUs(CHUNK, RATE), "cadence chunk length");
+        if (!cadence.due(100)) throw new AssertionError("first gap must produce silence");
+        cadence.emitted(100);
+        if (cadence.due(10_099)) throw new AssertionError("silence emitted before 10 ms");
+        if (!cadence.due(10_100)) throw new AssertionError("silence not emitted at 10 ms");
+        cadence.emitted(10_800);
+        if (cadence.due(20_799) || !cadence.due(20_800)) throw new AssertionError("real data resets the cadence");
+        PlaybackCadence mono44 = new PlaybackCadence(44_100, 441);
+        eq(10_000, CaptureTimeline.framesToUs(441, 44_100), "44.1 kHz cadence");
+        if (!mono44.due(0)) throw new AssertionError("44.1 kHz first gap");
     }
 
     private static PcmQueue queue(int channels) { return new PcmQueue(4, CHUNK * channels * 2); }

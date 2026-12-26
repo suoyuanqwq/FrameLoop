@@ -22,6 +22,6 @@ values = ',\n'.join(json.dumps(text, ensure_ascii=False) for text in strings.val
     + 'static String text(int id, Object... args) { return String.format(java.util.Locale.ROOT, VALUES[id], args); } }\n', encoding='utf-8')
 PYGENERATE
 "${JAVAC_BIN:-javac}" --release 8 -Xlint:-options -encoding UTF-8 -cp "$android_jar" -d "$out" \
-    "$out/R.java" "$out/AppLanguage.java" "$src/RecordingConfig.java" "$src/CapturePolicy.java" "$src/CaptureTimeline.java" "$src/AudioClock.java" "$src/PcmQueue.java" "$src/QualityPresets.java" "$src/FloatingPlacement.java" "$src/SessionCommands.java" "$src/ConsentHandoff.java" "$src/PauseTimeline.java" "$src/AppAudioRules.java" \
+    "$out/R.java" "$out/AppLanguage.java" "$src/RecordingConfig.java" "$src/CapturePolicy.java" "$src/CaptureTimeline.java" "$src/AudioClock.java" "$src/PcmQueue.java" "$src/QualityPresets.java" "$src/FloatingPlacement.java" "$src/SessionCommands.java" "$src/ConsentHandoff.java" "$src/PauseTimeline.java" "$src/AppAudioRules.java" "$src/OrientationPolicy.java" \
     "$root/tests/CaptureLogicTest.java"
 "${JAVA_BIN:-java}" -cp "$out:$android_jar" com.maplecode.steadyrec.CaptureLogicTest

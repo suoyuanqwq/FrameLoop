@@ -39,6 +39,7 @@
             android:taskAffinity="com.maplecode.steadyrec.floatingcapture"
             android:theme="@style/FloatingCaptureTheme" />
         <activity android:name=".AppAudioActivity" android:exported="false" />
+        <activity android:name=".CreditsActivity" android:exported="false" />
         <service android:name=".AppAudioService" android:exported="false"
             android:foregroundServiceType="mediaProjection" />
         <service

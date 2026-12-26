@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="orientation_segments_saved">%1$s\n横竖屏变化已自动分段保存，共 %2$d 个 MP4 文件。</string>
+</resources>

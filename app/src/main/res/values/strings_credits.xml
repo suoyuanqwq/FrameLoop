@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="credits_page_title">致谢名单</string>
+    <string name="credits_title">致谢名单 ›</string>
+    <string name="credits_open_description">打开致谢名单</string>
+    <string name="credits_back">返回</string>
+    <string name="credits_intro">FrameLoop 的每一步改进，都离不开认真反馈的酷友。</string>
+    <string name="credits_thanks_title">特别感谢</string>
+    <string name="credits_contributor_name">北川丨徐凤凉</string>
+    <string name="credits_contributor_role">问题反馈：冷启动横竖屏、游戏录制声音丢失</string>
+    <string name="credits_outro">也感谢每一位使用、建议和帮助测试 FrameLoop 的朋友。</string>
+</resources>

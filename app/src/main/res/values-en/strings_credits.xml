@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="credits_page_title">Credits</string>
+    <string name="credits_title">Credits ›</string>
+    <string name="credits_open_description">Open credits</string>
+    <string name="credits_back">Back</string>
+    <string name="credits_intro">Every improvement to FrameLoop starts with thoughtful feedback from our community.</string>
+    <string name="credits_thanks_title">Special thanks</string>
+    <string name="credits_contributor_name">北川丨徐凤凉</string>
+    <string name="credits_contributor_role">Feedback: cold-start orientation and lost game audio</string>
+    <string name="credits_outro">And thanks to everyone who uses FrameLoop, shares ideas, and helps test it.</string>
+</resources>

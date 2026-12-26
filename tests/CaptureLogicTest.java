@@ -17,6 +17,7 @@ public final class CaptureLogicTest {
         consentHandoff();
         pauseTimeline();
         appAudioRules();
+        orientationPolicy();
         System.out.println("PASS: configuration, profile fallback, timelines, storage reserve, PCM queue, quality presets, floating control placement, session-scoped stop actions, one-use consent handoff, pause splice timing, and single-app audio isolation rules");
     }
 
@@ -223,6 +224,24 @@ public final class CaptureLogicTest {
         pcm.position(2);
         check(!AppAudioRules.hasSignal(pcm, 4), "unused buffer tail is not recorded audio");
         check(AppAudioRules.hasSignal(pcm, 6) && pcm.position() == 2, "detect nonzero PCM without advancing the buffer");
+    }
+
+    private static void orientationPolicy() {
+        check(OrientationPolicy.isLandscape(2800, 1272) && !OrientationPolicy.isLandscape(1080, 2376), "orientation classification");
+        check(OrientationPolicy.differs(1080, 2376, 2376, 1080), "cold start mismatch detected");
+        check(!OrientationPolicy.differs(1080, 2376, 1080, 2400), "same portrait aspect does not trigger a swap");
+        check(!OrientationPolicy.differs(1080, 1080, 2376, 1080), "square canvas stays fixed");
+        check(OrientationPolicy.declaredHint(new int[]{6}) == OrientationPolicy.LANDSCAPE, "sensorLandscape hint");
+        check(OrientationPolicy.declaredHint(new int[]{1}) == OrientationPolicy.PORTRAIT, "portrait hint");
+        check(OrientationPolicy.declaredHint(new int[]{0, 1}) == OrientationPolicy.UNKNOWN, "conflicting declarations stay flexible");
+        check(OrientationPolicy.declaredHint(new int[]{4, 10}) == OrientationPolicy.UNKNOWN, "sensor activities follow observed content");
+        check(OrientationPolicy.shouldSwapForHint(1080, 2376, OrientationPolicy.LANDSCAPE), "swap portrait preset for landscape game");
+        check(!OrientationPolicy.shouldSwapForHint(2376, 1080, OrientationPolicy.LANDSCAPE), "do not swap already landscape preset");
+        RecordingConfig portrait = new RecordingConfig(1080, 2376, 60, 16_000_000, RecordingConfig.AVC,
+                RecordingConfig.RATE_VBR, 2, RecordingConfig.AUDIO_TARGET, true, "game");
+        RecordingConfig landscape = portrait.withSwappedDimensions();
+        check(portrait.width == 1080 && portrait.height == 2376 && landscape.width == 2376 && landscape.height == 1080
+                && landscape.fps == 60 && landscape.audioPackage.equals("game"), "swapping keeps the preset and audio target");
     }
 
     private static void check(boolean result, String message) {
