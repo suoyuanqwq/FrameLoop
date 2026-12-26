@@ -227,7 +227,7 @@ public final class FloatingControlService extends Service {
     }
 
     private void onScreenshot() {
-        if (!FeatureAvailability.SCREENSHOTS || !checkPermission() || ScreenshotCoordinator.busy()) return;
+        if (!FeatureAvailability.screenshots(this) || !checkPermission() || ScreenshotCoordinator.busy()) return;
         if (AppAudioService.busy() || (RecordingService.state().busy() && !RecordingService.state().canStop())) {
             toast(R.string.screenshot_wait);
             return;

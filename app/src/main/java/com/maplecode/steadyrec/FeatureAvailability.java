@@ -1,7 +1,16 @@
 package com.maplecode.steadyrec;
 
-/** Experimental features stay unreachable until their capture/permission flow is finalized. */
+import android.content.Context;
+
+/** Explicit opt-in for the unfinished screenshot permission flow. Default is always off. */
 final class FeatureAvailability {
-    static final boolean SCREENSHOTS = false;
     private FeatureAvailability() {}
+    static boolean screenshots(Context context) {
+        return context.getSharedPreferences("frameloop_experiments", Context.MODE_PRIVATE)
+                .getBoolean("screenshots", false);
+    }
+    static void setScreenshots(Context context, boolean enabled) {
+        context.getSharedPreferences("frameloop_experiments", Context.MODE_PRIVATE)
+                .edit().putBoolean("screenshots", enabled).apply();
+    }
 }

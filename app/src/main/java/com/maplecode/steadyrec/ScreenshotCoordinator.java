@@ -18,7 +18,7 @@ final class ScreenshotCoordinator {
     static boolean busy() { return active; }
 
     static boolean begin(Context context) {
-        if (!FeatureAvailability.SCREENSHOTS || active) return false;
+        if (!FeatureAvailability.screenshots(context) || active) return false;
         active = true;
         owner = context.getApplicationContext();
         FloatingControlService.refreshCaptureVisibility();

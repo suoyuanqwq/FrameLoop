@@ -291,7 +291,7 @@ final class FloatingControls {
             stopLayout.topMargin = dp(6);
             menuActions.addView(menuStop, stopLayout);
 
-            if (FeatureAvailability.SCREENSHOTS) {
+            if (FeatureAvailability.screenshots(app)) {
                 Button capture = button(AppLanguage.text(R.string.screenshot_action), R.color.steady_selected,
                         R.color.steady_accent);
                 capture.setOnClickListener(v -> { closeMenu(); screenshot.run(); });
@@ -377,7 +377,7 @@ final class FloatingControls {
         menuActions.setVisibility(canStart || canStop ? View.VISIBLE : View.GONE);
         menuStart.setVisibility(canStart ? View.VISIBLE : View.GONE);
         if (canStart) {
-            int action = CaptureScope.prefersDisplay(app) ? R.string.floating_start_screen : R.string.floating_start_app;
+            int action = R.string.scope_system_start;
             String label = AppLanguage.text(action);
             menuStart.setText(label);
             menuStart.setContentDescription(label + ", " + AppLanguage.text(R.string.floating_recent_settings));

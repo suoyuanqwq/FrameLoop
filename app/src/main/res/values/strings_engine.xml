@@ -84,7 +84,7 @@
     <string name="engine_session_recovery_saved">未能写入所选文件夹，已在应用内保留副本，可打开或分享</string>
     <string name="engine_session_saved">录制已保存</string>
     <string name="engine_session_scope_display">整个屏幕</string>
-    <string name="engine_session_scope_app">选择单个应用（以系统授权为准）</string>
+    <string name="engine_session_scope_app">由 Android 授权弹窗选择</string>
     <string name="engine_session_projection_unavailable">系统不提供屏幕录制功能</string>
     <string name="engine_session_projection_expired">屏幕共享授权已经失效，请重新允许</string>
     <string name="engine_session_too_hot_to_start">系统温度过高，冷却后再录制</string>

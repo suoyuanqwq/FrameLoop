@@ -84,7 +84,7 @@
     <string name="engine_session_recovery_saved">Could not save to the selected folder. You can open or share the copy kept in the app</string>
     <string name="engine_session_saved">Recording saved</string>
     <string name="engine_session_scope_display">Entire screen</string>
-    <string name="engine_session_scope_app">Single app (subject to Android approval)</string>
+    <string name="engine_session_scope_app">Chosen in the Android consent dialog</string>
     <string name="engine_session_projection_unavailable">This device does not provide screen recording</string>
     <string name="engine_session_projection_expired">Screen sharing permission expired. Grant it again to record</string>
     <string name="engine_session_too_hot_to_start">The device is too hot. Let it cool down before recording</string>

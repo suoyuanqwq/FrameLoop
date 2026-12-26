@@ -10,7 +10,7 @@ usage() {
 Usage: sh tools/build-apk.sh [-o FILE.apk | FILE.apk]
        sh tools/build-apk.sh --init-signing
 
-Default APK: /storage/emulated/0/录屏软件/FrameLoop-1.10.1.apk
+Default APK: /storage/emulated/0/录屏软件/FrameLoop-1.10.2.apk
 APK_OUTPUT overrides the default; an explicit path takes priority.
 
 Tool overrides: ANDROID_JAR (API 34), ANDROID_HOME or ANDROID_SDK_ROOT,
@@ -28,7 +28,7 @@ HELP
 }
 
 init_only=false
-output=${APK_OUTPUT:-/storage/emulated/0/录屏软件/FrameLoop-1.10.1.apk}
+output=${APK_OUTPUT:-/storage/emulated/0/录屏软件/FrameLoop-1.10.2.apk}
 case "$#" in
     0) ;;
     1) case "$1" in
@@ -165,7 +165,7 @@ printf '%s\n' 'Compiling and linking Android resources (AAPT2)...'
 if [ -d "$src/assets" ]; then set -- -A "$src/assets"; else set --; fi
 "$AAPT2" link --manifest "$src/AndroidManifest.xml" -I "$android_jar" \
     --min-sdk-version 29 --target-sdk-version 34 --compile-sdk-version-code 34 \
-    --version-code 20 --version-name 1.10.1 --replace-version \
+    --version-code 21 --version-name 1.10.2 --replace-version \
     --custom-package com.maplecode.steadyrec --java "$build_tmp/r" \
     -o "$build_tmp/unsigned.apk" "$@" "$build_tmp/res.zip"
 

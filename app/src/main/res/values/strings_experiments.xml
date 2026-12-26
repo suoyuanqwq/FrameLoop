@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_system_start">开始录制</string>
+    <string name="scope_system_title">录制范围由系统选择</string>
+    <string name="scope_system_note">每次开始时，在 Android 授权弹窗选择整个屏幕或单个应用。声音来源仍按下方设置筛选。</string>
+    <string name="experiment_title">实验性功能</string>
+    <string name="experiment_screenshot">截图（实验性）</string>
+    <string name="experiment_screenshot_warning">默认关闭。截图的单应用与整屏授权逻辑尚未完善，可能失败或影响录制。开启即表示自行承担风险；作者不受理此实验性功能的问题反馈。稳定录制建议关闭。</string>
+    <string name="experiment_accept">了解风险，开启</string>
+</resources>

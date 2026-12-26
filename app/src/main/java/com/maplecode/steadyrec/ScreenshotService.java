@@ -44,7 +44,7 @@ public final class ScreenshotService extends Service {
     };
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        if (!FeatureAvailability.SCREENSHOTS) {
+        if (!FeatureAvailability.screenshots(this)) {
             stopSelf(startId);
             return START_NOT_STICKY;
         }

@@ -87,9 +87,9 @@ public final class MainActivity extends Activity {
     private boolean customFps, updatingForm, formLocked, recommendationsReady;
     private EditText width, height, fps, bitrate, key;
     private Switch adaptive, floatingSwitch;
-    private Button appScope, screenScope, chinese, english;
+    private Button chinese, english;
+    private Switch screenshotExperiment;
     private String uiLanguage;
-    private TextView scopeNote;
     private boolean displayConsent;
     private TextView floatingNote;
     private boolean waitingOverlay, suppressingFloating;
@@ -292,19 +292,9 @@ public final class MainActivity extends Activity {
         editSetup.setOnClickListener(v -> showPage(1));
         add(summary, editSetup, 4);
         settings = parametersPage;
-        LinearLayout scopeCard = section(R.string.capture_scope_title);
-        LinearLayout scopeOptions = row();
-        appScope = choiceButton();
-        appScope.setText(R.string.capture_one_app);
-        appScope.setOnClickListener(v -> chooseCaptureScope(false));
-        screenScope = choiceButton();
-        screenScope.setText(R.string.capture_full_display);
-        screenScope.setOnClickListener(v -> chooseCaptureScope(true));
-        addChoice(scopeOptions, appScope, 1);
-        addChoice(scopeOptions, screenScope, 1);
-        add(scopeCard, scopeOptions, 6);
-        scopeNote = note(0);
-        add(scopeCard, scopeNote, 5);
+        LinearLayout scopeCard = card(R.color.steady_surface);
+        add(scopeCard, text(R.string.scope_system_title, 16, true, R.color.steady_text), 0);
+        add(scopeCard, note(R.string.scope_system_note), 6);
 
         resolution = index(draft.getInt(PRESET, PRESET_1080), PRESET_CUSTOM + 1, PRESET_1080);
         String initialFps = draft.getString(FPS, "30");
@@ -496,6 +486,33 @@ public final class MainActivity extends Activity {
         notificationButton.setOnClickListener(v -> requestNotifications());
         add(notificationCard, notificationButton, 4);
         settings = parametersPage;
+        LinearLayout experiments = section(R.string.experiment_title);
+        screenshotExperiment = new Switch(this);
+        screenshotExperiment.setText(R.string.experiment_screenshot);
+        screenshotExperiment.setTextSize(16);
+        screenshotExperiment.setMinHeight(dp(48));
+        screenshotExperiment.setSaveEnabled(false);
+        screenshotExperiment.setChecked(FeatureAvailability.screenshots(this));
+        screenshotExperiment.setOnCheckedChangeListener((view, enabled) -> {
+            if (!enabled) {
+                FeatureAvailability.setScreenshots(this, false);
+                FloatingControlService.refreshLanguage();
+            } else if (!FeatureAvailability.screenshots(this)) {
+                screenshotExperiment.setChecked(false);
+                new android.app.AlertDialog.Builder(this).setTitle(R.string.experiment_screenshot)
+                        .setMessage(R.string.experiment_screenshot_warning)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.experiment_accept, (dialog, which) -> {
+                            if (RecordingService.state().busy()) return;
+                            FeatureAvailability.setScreenshots(this, true);
+                            screenshotExperiment.setChecked(true);
+                            FloatingControlService.refreshLanguage();
+                        }).show();
+            }
+        });
+        add(experiments, screenshotExperiment, 0);
+        add(experiments, note(R.string.experiment_screenshot_warning), 6);
+
         LinearLayout language = section(R.string.language_title);
         LinearLayout languages = row();
         chinese = choiceButton();
@@ -508,7 +525,7 @@ public final class MainActivity extends Activity {
         addChoice(languages, english, 1);
         add(language, languages, 5);
         advancedPanel.setVisibility(View.VISIBLE);
-        formControls = new View[] {width, height, fps, bitrate, codec, rateMode, key, adaptive};
+        formControls = new View[] {width, height, fps, bitrate, codec, rateMode, key, adaptive, screenshotExperiment};
 
         LinearLayout footer = column();
         recordingFooter = footer;
@@ -1029,13 +1046,7 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private RecordingConfig orientedPreview(RecordingConfig c) {
-        if (!CaptureScope.prefersDisplay(this)) {
-            int hint = PlaybackTarget.orientationHint(this, audioPackage);
-            if (OrientationPolicy.shouldSwapForHint(c.width, c.height, hint)) return c.withSwappedDimensions();
-        }
-        return c;
-    }
+    private RecordingConfig orientedPreview(RecordingConfig c) { return c; }
 
     private String shortVideoDescription(RecordingConfig c) {
         return String.format(Locale.ROOT, "%d × %d · %d FPS · %.1f Mbps · %s / %s",
@@ -1487,24 +1498,6 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT < 33) recreate();
     }
 
-    private void chooseCaptureScope(boolean display) {
-        if (formLocked || (!display && Build.VERSION.SDK_INT < 34)) return;
-        CaptureScope.setPrefersDisplay(this, display);
-        renderCaptureScope();
-        schedulePreview();
-    }
-
-    private void renderCaptureScope() {
-        boolean supported = Build.VERSION.SDK_INT >= 34;
-        boolean display = CaptureScope.prefersDisplay(this);
-        appScope.setEnabled(supported && !formLocked);
-        screenScope.setEnabled(!formLocked);
-        appScope.setSelected(!display);
-        screenScope.setSelected(display);
-        scopeNote.setText(!supported ? R.string.capture_scope_legacy : display ? R.string.capture_scope_screen_note
-                : R.string.capture_scope_app_note);
-    }
-
     private void renderSaveLocation() {
         boolean custom = SaveLocation.customTree(this) != null;
         galleryLocation.setSelected(!custom);
@@ -1640,7 +1633,6 @@ public final class MainActivity extends Activity {
         }
         formLocked = busy || command != CMD_NONE || waiting || waitingOverlay;
         renderSaveLocation();
-        renderCaptureScope();
         chinese.setEnabled(!formLocked);
         english.setEnabled(!formLocked);
         chinese.setSelected(AppLanguage.CHINESE.equals(uiLanguage));

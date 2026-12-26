@@ -6,19 +6,13 @@ import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 
-/** A request for system app selection or full-display capture. Android still owns consent. */
+/** Requests system-owned scope selection; does not infer scope from undocumented token extras. */
 final class CaptureScope {
     static final String EXTRA_DISPLAY = "com.maplecode.steadyrec.capture.preferDisplay";
-    private static final String PREFS = "steady_projection", DISPLAY = "entire_display";
     private CaptureScope() {}
 
-    static boolean prefersDisplay(Context c) {
-        return Build.VERSION.SDK_INT < 34 || c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(DISPLAY, false);
-    }
-
-    static void setPrefersDisplay(Context c, boolean display) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(DISPLAY, display).apply();
-    }
+    /** Selection is always left to Android. The returned grant does not disclose its scope. */
+    static boolean prefersDisplay(Context c) { return Build.VERSION.SDK_INT < 34; }
 
     static Intent consentIntent(MediaProjectionManager manager, boolean display) {
         if (Build.VERSION.SDK_INT < 34) return manager.createScreenCaptureIntent();

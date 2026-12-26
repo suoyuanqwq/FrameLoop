@@ -247,17 +247,10 @@ final class RecordingSession implements Runnable {
             if (targetUid < 0) throw new IOException(AppLanguage.text(R.string.app_audio_invalid_target));
         }
         if (isTooHot(app.getSystemService(PowerManager.class))) throw new IOException(AppLanguage.text(R.string.engine_session_too_hot_to_start));
-        // For a selected landscape game, start with a landscape canvas even if the
-        // picker was opened while the phone was still held in portrait. The system
-        // content-resize callback below is the fallback for sensor/flexible apps.
         RecordingConfig startConfig = requested;
         int orientationHint = OrientationPolicy.UNKNOWN;
-        if (!displayRequested && !continuation) {
-            orientationHint = PlaybackTarget.orientationHint(app, requested.audioPackage);
-            if (OrientationPolicy.shouldSwapForHint(startConfig.width, startConfig.height, orientationHint)) {
-                startConfig = startConfig.withSwappedDimensions();
-            }
-        }
+        // Scope and target activity are opaque in the public grant. Prefer observed
+        // content dimensions rather than guessing from the selected audio package.
         video = VideoEncoder.open(startConfig, () -> control.stopped());
         detail = describe();
         if (!video.fpsLimitRequested) addWarning(AppLanguage.text(R.string.engine_session_encoder_fps_hint));
@@ -403,7 +396,7 @@ final class RecordingSession implements Runnable {
             }
             long now = nowUs();
             if (!inputEnded && screenshotReader == null && !screenshotRequested) handlePause(now);
-            if (FeatureAvailability.SCREENSHOTS && !inputEnded) handleScreenshot(now);
+            if (screenshotRequested && !inputEnded) handleScreenshot(now);
             if (!inputEnded && !control.stopped() && screenshotReader == null && !screenshotRequested && !cuts.paused() && orientationFlipPending(now)) {
                 handoff = true;
                 finishInput();

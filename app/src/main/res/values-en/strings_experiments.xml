@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_system_start">Start recording</string>
+    <string name="scope_system_title">Choose capture scope in Android</string>
+    <string name="scope_system_note">At each start, select an entire screen or one app in the Android consent dialog. Audio remains filtered by the settings below.</string>
+    <string name="experiment_title">Experimental features</string>
+    <string name="experiment_screenshot">Screenshot (experimental)</string>
+    <string name="experiment_screenshot_warning">Off by default. Screenshot scope and consent handling are unfinished and may fail or affect recording. Enable at your own risk; the author does not accept bug reports for this experimental feature. Leave it off for reliable recording.</string>
+    <string name="experiment_accept">Accept and enable</string>
+</resources>

@@ -45,7 +45,7 @@ public final class RecordingService extends Service implements RecordingSession.
 
     static RecorderState state() { return current; }
     static boolean captureScreenshot() {
-        if (!FeatureAvailability.SCREENSHOTS || active == null || (current.phase != RecorderState.Phase.RECORDING && current.phase != RecorderState.Phase.PAUSED)) return false;
+        if (!ScreenshotCoordinator.busy() || active == null || (current.phase != RecorderState.Phase.RECORDING && current.phase != RecorderState.Phase.PAUSED)) return false;
         return active.requestScreenshot();
     }
 
