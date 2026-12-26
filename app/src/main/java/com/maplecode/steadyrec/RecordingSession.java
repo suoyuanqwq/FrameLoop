@@ -2,12 +2,8 @@ package com.maplecode.steadyrec;
 
 import android.content.Context;
 import android.content.Intent;
-import android.hardware.display.DisplayManager;
-import android.hardware.display.VirtualDisplay;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
-import android.media.projection.MediaProjection;
-import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Bundle;
@@ -26,59 +22,45 @@ final class RecordingSession implements Runnable {
     private static final long SYSTEM_CHECK_US = 2_000_000L;
     private static final long RESUME_TIMEOUT_US = 4_000_000L, SYNC_RETRY_US = 450_000L;
 
-    private static final class PauseRequest {
-        final boolean pause;
-        final long atUs;
-        PauseRequest(boolean pause, long atUs) { this.pause = pause; this.atUs = atUs; }
-    }
-
     interface Events {
         void onRecording(RecordingSession owner, String detail, long startedAtMs);
         void onPaused(RecordingSession owner, long elapsedMs, boolean retry);
         void onResumed(RecordingSession owner, String detail, long startedAtMs);
         void onStopping(RecordingSession owner);
-        void onHandoff(RecordingSession owner, RecordingConfig next, MediaProjection projection,
-                       VirtualDisplay display, long elapsedMs);
+        void onHandoff(RecordingSession owner, RecordingConfig next, CaptureProjection capture,
+                       RecordingControl control, long elapsedMs, Uri savedUri);
         void onFinished(RecordingSession owner, String message, String detail, Uri uri, boolean error);
-    }
-
-    private static final class Stop {
-        final String reason;
-        final long atUs;
-        Stop(String reason, long atUs) { this.reason = reason; this.atUs = atUs; }
     }
 
     private final Context app;
     private final Handler main;
     private final Events events;
     private final RecordingConfig requested;
-    private final MediaProjection inheritedProjection;
-    private final VirtualDisplay inheritedDisplay;
+    private final CaptureProjection capture;
+    private final RecordingControl control;
+    private final boolean continuation;
     private final long baseElapsedMs;
     private final int resultCode;
     private final boolean displayRequested;
-    private final long launchedUs = nowUs();
     private Intent grant;
     private final Thread thread;
     private final MediaCodec.BufferInfo videoInfo = new MediaCodec.BufferInfo(), audioInfo = new MediaCodec.BufferInfo();
-    private volatile Stop stop;
-    private volatile PauseRequest pauseRequest;
     private final PauseTimeline cuts = new PauseTimeline();
     private long resumeRawUs = -1L, resumeDeadlineUs, nextSyncUs;
     private boolean surfaceDetached;
-    private volatile long capturedSize;
-    private volatile boolean captureHidden;
     private boolean handoff;
     private long handoffGuardUntilUs;
+    private final OrientationStability orientationChange = new OrientationStability();
     private int density;
     // Worker-only state, except onStop() which sends an idempotent request.
-    private MediaProjection projection;
-    private VirtualDisplay display;
     private VideoEncoder video;
     private AudioTap audio;
     private RecordingOutput output;
     private MuxedTracks tracks;
     private CaptureTimeline timeline;
+    private final VideoStartState<MediaFormat> probeFormat = new VideoStartState<>();
+    private boolean awaitingFirstVideo = true;
+    private long nextInitialSyncUs;
     private long originUs, startedAtMs, stopUs, lastAudioOutputWallUs;
     private long audioFrameUs = 21_333L;
     private int activeAudioSource;
@@ -86,19 +68,7 @@ final class RecordingSession implements Runnable {
     private boolean heardTargetAudio;
     private boolean targetAudioOpened;
     private String detail = "", warning = "";
-    private boolean callbackRegistered, audioOmitted, inputEnded, videoEos, audioEos, recordingReported;
-
-    private final MediaProjection.Callback callback = new MediaProjection.Callback() {
-        @Override public void onCapturedContentResize(int width, int height) {
-            if (width > 0 && height > 0) capturedSize = ((long) width << 32) | (height & 0xffffffffL);
-        }
-        @Override public void onCapturedContentVisibilityChanged(boolean visible) { captureHidden = !visible; }
-        @Override public void onStop() {
-            requestStop(AppLanguage.text(R.string.engine_session_share_ended));
-            events.onStopping(RecordingSession.this);
-        }
-        // Keep output size fixed: a running MP4 video track cannot change dimensions.
-    };
+    private boolean audioOmitted, inputEnded, videoEos, audioEos, recordingReported;
 
     RecordingSession(Context app, Handler main, Events events, RecordingConfig requested, int resultCode, Intent grant, boolean displayRequested) {
         this.app = app;
@@ -109,22 +79,24 @@ final class RecordingSession implements Runnable {
         this.resultCode = resultCode;
         this.displayRequested = displayRequested;
         this.grant = grant;
-        inheritedProjection = null;
-        inheritedDisplay = null;
+        control = new RecordingControl();
+        capture = new CaptureProjection(main, control);
+        continuation = false;
         baseElapsedMs = 0L;
         thread = new Thread(this, "SteadyRecorder");
     }
 
     /** Continue in a new MP4 segment after the selected app's orientation changed. */
     RecordingSession(Context app, Handler main, Events events, RecordingConfig requested,
-                     MediaProjection projection, VirtualDisplay display, long elapsedMs) {
+                     CaptureProjection capture, RecordingControl control, long elapsedMs) {
         this.app = app;
         this.main = main;
         this.events = events;
         this.requested = requested;
         this.activeAudioSource = requested.audioSource;
-        this.inheritedProjection = projection;
-        this.inheritedDisplay = display;
+        this.capture = capture;
+        this.control = control;
+        this.continuation = true;
         this.baseElapsedMs = elapsedMs;
         this.resultCode = 0;
         this.displayRequested = false;
@@ -132,20 +104,13 @@ final class RecordingSession implements Runnable {
         thread = new Thread(this, "SteadyRecorder");
     }
 
-    void start() { thread.start(); }
+    void start() { control.attach(thread); thread.start(); }
 
-    synchronized void requestStop(String reason) {
-        if (stop == null) {
-            stop = new Stop(reason, nowUs());
-            if (reason != null) Log.i(TAG, "Stop requested: " + reason + "; elapsedMs=" + (stop.atUs - launchedUs) / 1000L);
-        }
-        LockSupport.unpark(thread);
+    void requestStop(String reason) {
+        if (control.requestStop(reason, nowUs()) && reason != null) Log.i(TAG, "Stop requested: " + reason);
     }
 
-    void requestPause(boolean pause) {
-        pauseRequest = new PauseRequest(pause, nowUs());
-        LockSupport.unpark(thread);
-    }
+    void requestPause(boolean pause) { control.requestPause(pause, nowUs()); }
 
     @Override public void run() {
         Exception failure = null;
@@ -159,11 +124,11 @@ final class RecordingSession implements Runnable {
             failure = e;
             Log.w(TAG, "Capture finished with a recoverable or fatal error", e);
         } finally {
-            if (handoff && stop == null) {
+            if (handoff && failure == null && !control.stopped()) {
                 // Orientation rollover is internal; the session stays RECORDING and
                 // the service replaces us with the continuation segment.
             } else {
-                if (stop == null) requestStop(failure == null ? null : AppLanguage.text(R.string.engine_session_engine_failure));
+                if (!control.stopped()) requestStop(failure == null ? null : AppLanguage.text(R.string.engine_session_engine_failure));
                 main.post(() -> events.onStopping(this));
             }
             finishInput();
@@ -209,23 +174,23 @@ final class RecordingSession implements Runnable {
         if (requested.audioSource == RecordingConfig.AUDIO_TARGET && saved != null && targetAudioOpened && !heardTargetAudio) {
             addWarning(AppLanguage.text(R.string.app_audio_no_signal));
         }
-        if (handoff && failure == null && saved != null && stop == null) {
+        if (handoff && failure == null && saved != null && !recovery) {
             final RecordingConfig next = video.config.withSwappedDimensions();
             final long elapsed = baseElapsedMs + stopUs / 1000L;
-            final MediaProjection keptProjection = projection;
-            final VirtualDisplay keptDisplay = display;
+            final Uri savedSegment = saved;
             Log.i(TAG, "Orientation changed; continuing in a new MP4 segment");
-            main.post(() -> events.onHandoff(this, next, keptProjection, keptDisplay, elapsed));
+            main.post(() -> events.onHandoff(this, next, capture, control, elapsed, savedSegment));
             return;
         }
-        if (handoff) releaseKeptCapture();
+        if (handoff) capture.close();
         boolean error = failure != null || saved == null;
         String message;
         if (error) {
             String why = friendlyError(failure);
             message = saved == null ? why : AppLanguage.text(R.string.engine_session_partial_saved, why);
         } else {
-            String reason = stop.reason;
+            RecordingControl.Stop ended = control.stop();
+            String reason = ended == null ? null : ended.reason;
             message = recovery ? AppLanguage.text(R.string.engine_session_recovery_saved)
                     : reason == null ? AppLanguage.text(R.string.engine_session_saved)
                     : AppLanguage.text(R.string.engine_session_stopped_and_saved, reason);
@@ -239,11 +204,11 @@ final class RecordingSession implements Runnable {
     }
 
     private void attachDiagnostics(Exception failure) {
-        long size = capturedSize;
+        long size = capture.contentSize();
         String scope = AppLanguage.text(displayRequested ? R.string.engine_session_scope_display
                 : R.string.engine_session_scope_app);
         String content = size == 0 ? "" : AppLanguage.text(R.string.engine_session_diagnostics_size, size >>> 32, (int) size);
-        String visibility = captureHidden ? AppLanguage.text(R.string.engine_session_diagnostics_hidden) : "";
+        String visibility = capture.contentHidden() ? AppLanguage.text(R.string.engine_session_diagnostics_hidden) : "";
         detail += "\n" + AppLanguage.text(R.string.engine_session_diagnostics, scope, content, visibility, stopUs / 1_000_000.0);
         Throwable error = failure;
         while (error != null) {
@@ -260,19 +225,8 @@ final class RecordingSession implements Runnable {
 
     private void prepare() throws IOException {
         checkStarting();
-        if (inheritedProjection != null) {
-            projection = inheritedProjection;
-            display = inheritedDisplay;
-        } else {
-            MediaProjectionManager manager = app.getSystemService(MediaProjectionManager.class);
-            if (manager == null) throw new IOException(AppLanguage.text(R.string.engine_session_projection_unavailable));
-            Intent approval = grant;
-            grant = null;
-            projection = manager.getMediaProjection(resultCode, approval);
-            if (projection == null) throw new IOException(AppLanguage.text(R.string.engine_session_projection_expired));
-        }
-        projection.registerCallback(callback, main);
-        callbackRegistered = true;
+        capture.open(app, resultCode, grant);
+        grant = null;
         checkStarting();
         if (requested.audioSource == RecordingConfig.AUDIO_TARGET) {
             targetUid = PlaybackTarget.verifiedUid(app, requested.audioPackage);
@@ -284,13 +238,13 @@ final class RecordingSession implements Runnable {
         // content-resize callback below is the fallback for sensor/flexible apps.
         RecordingConfig startConfig = requested;
         int orientationHint = OrientationPolicy.UNKNOWN;
-        if (!displayRequested) {
+        if (!displayRequested && !continuation) {
             orientationHint = PlaybackTarget.orientationHint(app, requested.audioPackage);
             if (OrientationPolicy.shouldSwapForHint(startConfig.width, startConfig.height, orientationHint)) {
                 startConfig = startConfig.withSwappedDimensions();
             }
         }
-        video = VideoEncoder.open(startConfig, () -> stop != null);
+        video = VideoEncoder.open(startConfig, () -> control.stopped());
         detail = describe();
         if (!video.fpsLimitRequested) addWarning(AppLanguage.text(R.string.engine_session_encoder_fps_hint));
         if (video.config.width != startConfig.width || video.config.height != startConfig.height || video.config.fps != startConfig.fps
@@ -298,33 +252,21 @@ final class RecordingSession implements Runnable {
                 || !video.config.mime.equals(startConfig.mime)) addWarning(AppLanguage.text(R.string.engine_session_encoder_adjusted));
         checkStarting();
         density = Math.max(1, app.getResources().getConfiguration().densityDpi);
-        if (inheritedDisplay != null) {
-            // Reuse the single VirtualDisplay allowed by this MediaProjection token.
-            try {
-                display.resize(video.config.width, video.config.height, density);
-                display.setSurface(video.surface);
-            } catch (RuntimeException rejected) {
-                throw new IOException(AppLanguage.text(R.string.engine_session_no_display), rejected);
-            }
-            capturedSize = ((long) video.config.width << 32) | (video.config.height & 0xffffffffL);
-            handoffGuardUntilUs = nowUs() + 600_000L;
-        } else {
-            display = projection.createVirtualDisplay("SteadyRec", video.config.width, video.config.height, density,
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, video.surface, null, null);
-            if (display == null) throw new IOException(AppLanguage.text(R.string.engine_session_no_display));
-            if (!displayRequested) settleInitialOrientation(orientationHint);
-        }
+        capture.attach(video.config.width, video.config.height, density, video.surface);
+        if (continuation) handoffGuardUntilUs = nowUs() + 600_000L;
+        else if (!displayRequested) settleInitialOrientation(orientationHint);
         checkStarting();
         detail = describe();
         output = RecordingOutput.create(app, video.config.bitrate);
         boolean wantsAudio = requested.audioSource != RecordingConfig.AUDIO_NONE;
         tracks = new MuxedTracks(output.openMuxer(), wantsAudio);
+        if (probeFormat.format() != null) tracks.format(false, probeFormat.format());
         checkStarting();
         if (wantsAudio) {
             try {
                 // Both sources use the same permission token. Never fall back to device-wide audio.
-                audio = targetUid >= 0 ? AudioTap.openForApp(projection, targetUid, () -> stop != null)
-                        : AudioTap.open(projection, requested.audioSource, requested.adaptive, () -> stop != null);
+                audio = targetUid >= 0 ? AudioTap.openForApp(capture.projection(), targetUid, () -> control.stopped())
+                        : AudioTap.open(capture.projection(), requested.audioSource, requested.adaptive, () -> control.stopped());
                 targetAudioOpened = targetUid >= 0;
                 audioFrameUs = audio.frameDurationUs();
                 activeAudioSource = targetUid >= 0 ? RecordingConfig.AUDIO_TARGET : audio.activeSource();
@@ -339,6 +281,8 @@ final class RecordingSession implements Runnable {
         timeline = new CaptureTimeline(originUs);
         startedAtMs = SystemClock.elapsedRealtime() - baseElapsedMs;
         detail = describe();
+        requestSyncFrame();
+        nextInitialSyncUs = nowUs() + SYNC_RETRY_US;
         checkStarting();
     }
 
@@ -353,7 +297,7 @@ final class RecordingSession implements Runnable {
         while (true) {
             checkStarting();
             long now = nowUs();
-            long packed = capturedSize;
+            long packed = capture.contentSize();
             if (packed != 0 && packed != lastPacked) {
                 int cw = (int) (packed >>> 32), ch = (int) packed;
                 if (cw > 0 && ch > 0) {
@@ -389,46 +333,34 @@ final class RecordingSession implements Runnable {
     }
 
     private void rebuildForOrientation() throws IOException {
-        VideoEncoder old = video;
-        VideoEncoder next = VideoEncoder.open(old.config.withSwappedDimensions(), () -> stop != null);
-        if (display == null) { next.close(); throw new IOException(AppLanguage.text(R.string.engine_session_no_display)); }
-        try {
-            display.setSurface(null);
-            display.resize(next.config.width, next.config.height, density);
-            display.setSurface(next.surface);
-        } catch (RuntimeException rejected) {
-            next.close();
-            throw new IOException(AppLanguage.text(R.string.engine_session_no_display), rejected);
-        }
-        video = next;
-        old.close();
+        RecordingConfig changed = video.config.withSwappedDimensions();
+        capture.setSurface(null);
+        video.close(); // Free the hardware encoder before requesting another instance.
+        video = null;
+        probeFormat.clear();
+        video = VideoEncoder.open(changed, control::stopped);
+        capture.attach(video.config.width, video.config.height, density, video.surface);
         detail = describe();
     }
 
     private void dropProbeOutput() {
         if (video == null) return;
         for (int i = 0; i < 16; i++) {
-            int index;
-            try { index = video.codec.dequeueOutputBuffer(videoInfo, 0); }
-            catch (RuntimeException ignored) { return; }
+            int index = video.codec.dequeueOutputBuffer(videoInfo, 0);
             if (index == MediaCodec.INFO_TRY_AGAIN_LATER) return;
-            if (index >= 0) video.codec.releaseOutputBuffer(index, false);
-        }
-    }
-
-    private void releaseKeptCapture() {
-        if (display != null) {
-            try { display.release(); } catch (RuntimeException e) { Log.w(TAG, "Kept display release", e); }
-            display = null;
-        }
-        if (projection != null) {
-            try { projection.stop(); } catch (RuntimeException e) { Log.w(TAG, "Kept projection stop", e); }
-            projection = null;
+            if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) probeFormat.setFormat(video.codec.getOutputFormat());
+            if (index >= 0) {
+                try {
+                    if ((videoInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        throw new IllegalStateException("Video encoder ended during pre-roll");
+                    }
+                } finally { video.codec.releaseOutputBuffer(index, false); }
+            }
         }
     }
 
     private void checkStarting() throws IOException {
-        Stop request = stop;
+        RecordingControl.Stop request = control.stop();
         if (request != null) {
             String message = request.reason == null ? AppLanguage.text(R.string.engine_recording_cancelled)
                     : AppLanguage.text(R.string.engine_session_cancelled_reason, request.reason);
@@ -451,13 +383,13 @@ final class RecordingSession implements Runnable {
         // A selected game may not start playback until the Android consent UI is dismissed.
         long audioStartTimeout = targetUid >= 0 ? TARGET_AUDIO_START_US : FIRST_AUDIO_US;
         while (true) {
-            if (stop != null && !inputEnded) {
+            if (control.stopped() && !inputEnded) {
                 finishInput();
                 deadline = nowUs() + DRAIN_US;
             }
             long now = nowUs();
             if (!inputEnded) handlePause(now);
-            if (!inputEnded && stop == null && !cuts.paused() && orientationFlipPending(now)) {
+            if (!inputEnded && !control.stopped() && !cuts.paused() && orientationFlipPending(now)) {
                 handoff = true;
                 finishInput();
                 deadline = nowUs() + DRAIN_US;
@@ -475,6 +407,10 @@ final class RecordingSession implements Runnable {
                     main.post(() -> events.onStopping(this));
                     continue;
                 }
+            }
+            if (!inputEnded && awaitingFirstVideo && now >= nextInitialSyncUs) {
+                requestSyncFrame();
+                nextInitialSyncUs = now + SYNC_RETRY_US;
             }
             if (!inputEnded && !tracks.hasVideo() && now - originUs > FIRST_VIDEO_US) {
                 throw new IOException(AppLanguage.text(R.string.engine_session_no_video));
@@ -510,7 +446,7 @@ final class RecordingSession implements Runnable {
                         activeAudioSource = audio.activeSource();
                         detail = describe();
                         addWarning(notice);
-                        if (recordingReported && stop == null && !cuts.paused()) postRecording();
+                        if (recordingReported && !control.stopped() && !cuts.paused()) postRecording();
                     }
                     for (int i = 0; i < 4 && audio.pump(cuts); i++) progress = true;
                 } catch (IOException | RuntimeException error) {
@@ -565,6 +501,7 @@ final class RecordingSession implements Runnable {
                     }
                     long now = nowUs();
                     long rawPts = isAudio ? Math.max(0, info.presentationTimeUs) : timeline.video(info.presentationTimeUs, now);
+                    if (!isAudio && awaitingFirstVideo && (info.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0) awaitingFirstVideo = false;
                     if (isAudio) lastAudioOutputWallUs = now;
                     if (!isAudio && !inputEnded && resumeRawUs >= 0 && rawPts >= resumeRawUs
                             && (info.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0) {
@@ -608,21 +545,20 @@ final class RecordingSession implements Runnable {
         audioOmitted = !tracks.hasAudioTrack();
         detail = describe();
         addWarning(notice);
-        if (recordingReported && stop == null && !cuts.paused()) postRecording();
+        if (recordingReported && !control.stopped() && !cuts.paused()) postRecording();
     }
 
     private boolean orientationFlipPending(long now) {
         if (now < handoffGuardUntilUs) return false;
-        long packed = capturedSize;
+        long packed = capture.contentSize();
         if (packed == 0L) return false;
         int cw = (int) (packed >>> 32), ch = (int) packed;
-        return OrientationPolicy.differs(video.config.width, video.config.height, cw, ch);
+        return orientationChange.changed(video.config.width, video.config.height, cw, ch, now);
     }
 
     private void handlePause(long now) {
-        PauseRequest change = pauseRequest;
+        RecordingControl.Pause change = control.takePause();
         if (change != null) {
-            pauseRequest = null; // only one UI transition can be outstanding
             long raw = timeline.sinceStart(change.atUs);
             if (change.pause && !cuts.paused()) {
                 cuts.pause(raw);
@@ -634,7 +570,7 @@ final class RecordingSession implements Runnable {
                 nextSyncUs = now;
                 try {
                     if (surfaceDetached) {
-                        display.setSurface(video.surface);
+                        capture.setSurface(video.surface);
                         surfaceDetached = false;
                     }
                 } catch (RuntimeException unavailable) {
@@ -651,21 +587,24 @@ final class RecordingSession implements Runnable {
             reportPaused(timeline.sinceStart(now), true);
         } else if (now >= nextSyncUs) {
             nextSyncUs = now + SYNC_RETRY_US;
-            try {
-                Bundle request = new Bundle();
-                request.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
-                video.codec.setParameters(request);
-            } catch (RuntimeException unsupported) {
-                // Periodic encoder keyframes can still resume the recording.
-                Log.d(TAG, "Encoder did not accept manual keyframe request", unsupported);
-            }
+            requestSyncFrame();
+        }
+    }
+
+    private void requestSyncFrame() {
+        try {
+            Bundle request = new Bundle();
+            request.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+            video.codec.setParameters(request);
+        } catch (RuntimeException unsupported) {
+            Log.d(TAG, "Encoder did not accept keyframe request", unsupported);
         }
     }
 
     private void detachVideo() {
         if (surfaceDetached) return;
         try {
-            display.setSurface(null);
+            capture.setSurface(null);
             surfaceDetached = true;
         } catch (RuntimeException unsupported) {
             // Vendor may refuse dynamic attachment. Dropping samples still implements the pause.
@@ -689,37 +628,17 @@ final class RecordingSession implements Runnable {
     private void finishInput() {
         if (inputEnded) return;
         inputEnded = true;
-        Stop request = stop;
+        RecordingControl.Stop request = control.stop();
         long rawStopUs = timeline == null ? 0 : timeline.sinceStart(request == null ? nowUs() : request.atUs);
-        PauseRequest pendingPause = pauseRequest;
+        RecordingControl.Pause pendingPause = control.pendingPause();
         if (timeline != null && request != null && pendingPause != null && pendingPause.pause && pendingPause.atUs <= request.atUs) {
             cuts.pause(timeline.sinceStart(pendingPause.atUs));
         }
         stopUs = cuts.duration(rawStopUs);
         if (audio != null) audio.end(rawStopUs);
         if (handoff) {
-            // Keep the single authorized projection and virtual display alive so the
-            // next segment can continue without asking the user for permission again.
-            if (display != null) {
-                try { display.setSurface(null); } catch (RuntimeException e) { Log.w(TAG, "Detach segment surface", e); }
-            }
-            if (projection != null && callbackRegistered) {
-                try { projection.unregisterCallback(callback); } catch (RuntimeException e) { Log.w(TAG, "Unregister handoff callback", e); }
-                callbackRegistered = false;
-            }
-        } else {
-            if (display != null) {
-                try { display.release(); } catch (RuntimeException e) { Log.w(TAG, "VirtualDisplay release", e); }
-                display = null;
-            }
-            if (projection != null) {
-                if (callbackRegistered) {
-                    try { projection.unregisterCallback(callback); } catch (RuntimeException e) { Log.w(TAG, "Unregister callback", e); }
-                }
-                try { projection.stop(); } catch (RuntimeException e) { Log.w(TAG, "Projection release", e); }
-                projection = null;
-            }
-        }
+            try { capture.setSurface(null); } catch (RuntimeException e) { Log.w(TAG, "Detach segment surface", e); }
+        } else capture.close();
         if (video != null && !videoEos) {
             try { video.codec.signalEndOfInputStream(); } catch (RuntimeException e) { Log.w(TAG, "Surface EOS signal", e); }
         }

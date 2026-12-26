@@ -1,17 +1,23 @@
 package com.maplecode.steadyrec;
 
-/** Keeps a non-blocking playback capture on a continuous 10 ms timeline while no app audio is playing. */
+/** Absolute frame deadlines; polling lateness must never become the next epoch. */
 final class PlaybackCadence {
-    private final long periodUs;
-    private long lastEmitUs = -1L;
+    private final int rate, chunkFrames;
+    private long originUs = -1L, frames;
 
     PlaybackCadence(int sampleRate, int chunkFrames) {
-        periodUs = CaptureTimeline.framesToUs(chunkFrames, sampleRate);
+        if (sampleRate <= 0 || chunkFrames <= 0) throw new IllegalArgumentException("Invalid cadence");
+        rate = sampleRate;
+        this.chunkFrames = chunkFrames;
     }
 
-    void emitted(long nowUs) { lastEmitUs = nowUs; }
+    /** Explicit reset (also retained for callers that intentionally restart a cadence). */
+    void emitted(long nowUs) { originUs = nowUs; frames = 0; }
+
+    /** A completed block advances the absolute deadline, not the polling timestamp. */
+    void advance() { frames += chunkFrames; }
 
     boolean due(long nowUs) {
-        return lastEmitUs < 0L || nowUs - lastEmitUs >= periodUs;
+        return originUs < 0L || nowUs - originUs >= CaptureTimeline.framesToUs(frames + chunkFrames, rate);
     }
 }

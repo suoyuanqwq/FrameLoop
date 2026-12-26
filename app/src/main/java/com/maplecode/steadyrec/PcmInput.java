@@ -46,7 +46,7 @@ final class PcmInput implements AutoCloseable {
         bytesPerFrame = channels * 2;
         chunkBytes = (rate / 100) * bytesPerFrame;
         pcm = new PcmQueue(QUEUE_SLOTS, chunkBytes);
-        staging = mixed ? ByteBuffer.allocateDirect(chunkBytes) : null;
+        staging = mixed || !microphone ? ByteBuffer.allocateDirect(chunkBytes) : null;
         consumer = Thread.currentThread();
         reader = new Thread(this::readPcm, microphone ? "SteadyMicInput" : "SteadyPlaybackInput");
     }
@@ -105,14 +105,15 @@ final class PcmInput implements AutoCloseable {
     }
 
     private void readPcm() {
+        if (!microphone) {
+            readPlayback();
+            return;
+        }
         final AudioClock singleClock = mixed ? null : new AudioClock(rate);
         final PcmSourceClock mixedClock = mixed ? new PcmSourceClock(rate, originUs, startUs) : null;
         long frames = 0L, nextTimestampUs = 0L, fullSinceUs = 0L;
         long lastReadUs = AudioTap.nowUs(), nextSilenceCheckUs = lastReadUs + 250_000L, silencedSinceUs = 0L;
         boolean timestampSeen = false, canCheckSilenced = watchReadProgress;
-        int chunkFrames = chunkBytes / bytesPerFrame;
-        PlaybackCadence cadence = new PlaybackCadence(rate, chunkFrames);
-        cadence.emitted(lastReadUs);
         int size = 0;
         PcmQueue.Slot slot = null;
         try {
@@ -156,33 +157,6 @@ final class PcmInput implements AutoCloseable {
                     }
                 }
                 if (n == 0) {
-                    if (!microphone) {
-                        // PlaybackCapture legitimately returns no PCM while the source is idle,
-                        // loading, or being rerouted. Keep feeding real-time silence; never
-                        // tear down the audio track for a pause in playback.
-                        if (cadence.due(now)) {
-                            if (!mixed) {
-                                slot.data.clear();
-                                writeSilence(slot.data, chunkBytes);
-                                long pts = singleClock.pts(originUs, startUs, now, frames, chunkFrames);
-                                publish(slot, chunkBytes, pts);
-                                frames += chunkFrames;
-                                slot = null;
-                            } else {
-                                if (size == 0) slot.data.clear();
-                                slot.data.position(size);
-                                writeSilence(slot.data, chunkBytes - size);
-                                long pts = mixedClock.ptsUs(frames);
-                                publish(slot, chunkBytes, pts);
-                                frames += chunkFrames;
-                                size = 0;
-                                slot = null;
-                            }
-                            cadence.emitted(now);
-                        }
-                        LockSupport.parkNanos(3_000_000L);
-                        continue;
-                    }
                     if (watchReadProgress && now - lastReadUs >= NO_PROGRESS_US) throw new IOException(AppLanguage.text(R.string.engine_pcm_empty));
                     LockSupport.parkNanos(3_000_000L);
                     continue;
@@ -216,7 +190,6 @@ final class PcmInput implements AutoCloseable {
                     frames += size / bytesPerFrame;
                     size = 0;
                     slot = null;
-                    cadence.emitted(now);
                 }
             }
         } catch (IOException | RuntimeException e) {
@@ -235,8 +208,79 @@ final class PcmInput implements AutoCloseable {
         }
     }
 
-    private static void writeSilence(ByteBuffer buffer, int bytes) {
-        for (int i = 0; i < bytes; i++) buffer.put((byte) 0);
+    private void readPlayback() {
+        PlaybackTimeline timeline = new PlaybackTimeline(rate, channels, chunkBytes / bytesPerFrame, originUs, startUs);
+        PcmQueue.Slot slot = null;
+        long fullSinceUs = 0L, nextTimestampUs = 0L;
+        boolean timestampSeen = false;
+        try {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO); }
+            catch (RuntimeException e) { Log.d(TAG, "Default audio thread priority", e); }
+            while (!ending) {
+                if (slot == null) {
+                    slot = pcm.beginWrite();
+                    if (slot != null) slot.data.clear();
+                }
+                long now = AudioTap.nowUs();
+                if (slot == null) {
+                    if (fullSinceUs == 0L) fullSinceUs = now;
+                    else if (now - fullSinceUs >= 120_000L)
+                        throw new IOException(AppLanguage.text(R.string.engine_pcm_queue_full));
+                    LockSupport.parkNanos(3_000_000L);
+                    continue;
+                }
+                fullSinceUs = 0L;
+                boolean readProgress = false;
+                if (!timeline.hasPending()) {
+                    staging.clear();
+                    int n = record.read(staging, chunkBytes, AudioRecord.READ_NON_BLOCKING);
+                    now = AudioTap.nowUs();
+                    // Check errors BEFORE considering silence, including ERROR_DEAD_OBJECT.
+                    if (n < 0 || n % bytesPerFrame != 0 || n > chunkBytes)
+                        throw new IOException(AppLanguage.text(R.string.engine_pcm_read_failed, n));
+                    if (n > 0) {
+                        readProgress = true;
+                        if (now >= nextTimestampUs) {
+                            try {
+                                if (record.getTimestamp(timestamp, AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS)
+                                    timestampSeen |= timeline.observe(now, timestamp.nanoTime / 1_000L, timestamp.framePosition);
+                                nextTimestampUs = now + (timestampSeen ? 500_000L : 25_000L);
+                            } catch (RuntimeException vendor) {
+                                nextTimestampUs = Long.MAX_VALUE;
+                                Log.w(TAG, "Capture timestamp unavailable: playback", vendor);
+                            }
+                        }
+                        timeline.accept(staging, n);
+                    }
+                }
+                int bytes = timeline.fill(slot.data, now);
+                if (bytes > 0) {
+                    publish(slot, bytes, timeline.emittedPtsUs());
+                    slot = null;
+                } else if (!timeline.hasPending()) {
+                    // Drain real batches immediately, including blocks clipped as stale.
+                    // Only empty reads need polling; deadlines remain absolute.
+                    if (!readProgress) LockSupport.parkNanos(3_000_000L);
+                } else {
+                    LockSupport.parkNanos(1_000_000L);
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            if (!ending) {
+                String reason = e instanceof IOException ? e.getMessage() : AppLanguage.text(R.string.engine_pcm_interrupted);
+                failure = new IOException(AppLanguage.text(R.string.engine_pcm_source_failure,
+                        RecordingConfig.audioName(RecordingConfig.AUDIO_PLAYBACK), reason), e);
+                Log.w(TAG, failure.getMessage(), e);
+            }
+        } finally {
+            if (failure == null && slot != null) {
+                int bytes = timeline.finish();
+                if (bytes > 0) publish(slot, bytes, timeline.emittedPtsUs());
+            }
+            done = true;
+            LockSupport.unpark(consumer);
+            stopAndRelease();
+        }
     }
 
     private void publish(PcmQueue.Slot slot, int size, long pts) {

@@ -4,7 +4,15 @@
 
 > 开源、免费；Android 10+。源码适用仓库的 [MPL 2.0 许可证](LICENSE)。当前提供源码与本机测试签名 APK，实际长录表现仍需要针对不同设备测试。
 
-Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.2.apk` 后，设置录制参数并点「开始录制」，在 Android 弹窗中授权要共享的屏幕或应用。回到 FrameLoop或通过通知栏停止。完成后可打开或分享视频，默认文件保存在 `Movies/稳录`。
+Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.3.apk` 后，设置录制参数并点「开始录制」，在 Android 弹窗中授权要共享的屏幕或应用。回到 FrameLoop或通过通知栏停止。完成后可打开或分享视频，默认文件保存在 `Movies/稳录`。
+
+## 1.9.3 修复审查后问题
+
+- 保留方向预录阶段的编码格式，并在开始保留视频帧时请求关键帧。
+- 统一多段录制的停止控制和投屏资源归属：切段不会重置停止请求，也不移除投屏停止回调。
+- 分离播放采集的真实采样计数与合成静音计数，按绝对时间补齐、裁掉重叠或迟到 PCM。
+- 为生命周期、预录格式和 44.1/48 kHz、单/双声道的五分钟虚拟音频时间线添加测试。
+- 保留首页二级致谢入口。详细边界见 [架构说明](docs/ARCHITECTURE.md)。
 
 ## 1.9.2 修复与致谢
 
@@ -14,7 +22,7 @@ Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.2.a
 
 ## 界面
 
-1.9.2 采用参照 [COUI 17](https://suqi8.github.io/coui/zh_CN/) 文档的原生 Android Views 设计：蓝色主操作、分组标题和圆角容器、日夜配色、明确的选中与按压反馈。不是 COUI Compose 组件库集成，不依赖或分发上游代码。录制引擎、包名及签名不变。
+1.9.3 采用参照 [COUI 17](https://suqi8.github.io/coui/zh_CN/) 文档的原生 Android Views 设计：蓝色主操作、分组标题和圆角容器、日夜配色、明确的选中与按压反馈。不是 COUI Compose 组件库集成，不依赖或分发上游代码。录制引擎、包名及签名不变。
 
 ## 语言
 
@@ -22,7 +30,7 @@ Android 10（API 29）及以上的原生录屏应用。安装 `FrameLoop-1.9.2.a
 
 ## 应用选择
 
-1.9.2 把「录屏时仅录指定应用声音」与「单应用录音」的应用列表统一为可搜索选择器。输入应用名称或包名可立即筛选多个关键词；大图标和主标题便于辨认，包名保留作次级信息，已选应用会标记。搜索只筛选可用的应用，不会扩大 Android 对其他应用的可见范围。
+1.9.3 把「录屏时仅录指定应用声音」与「单应用录音」的应用列表统一为可搜索选择器。输入应用名称或包名可立即筛选多个关键词；大图标和主标题便于辨认，包名保留作次级信息，已选应用会标记。搜索只筛选可用的应用，不会扩大 Android 对其他应用的可见范围。
 
 ## 首页怎么选
 
@@ -108,11 +116,13 @@ Android 14+ 的首页「录制范围」默认选「单个应用」（已明确�
 ```sh
 sh tools/test-logic.sh
 sh tools/test-mix.sh
+sh tools/test-playback.sh
+sh tools/test-lifecycle.sh
 sh tools/test-output.sh
 python3 tools/test-locales.py
 sh tools/test-picker.sh
 sh tools/build-apk.sh
-sh tools/verify-apk.sh ../FrameLoop-1.9.2.apk
+sh tools/verify-apk.sh ../FrameLoop-1.9.3.apk
 ```
 
 `build-apk.sh --help` 列出环境变量和输出路径选项。APK 使用专用本地测试签名。项目还可以在 Android Studio 里用 JDK 17 或 21、Gradle 8.9 和 Android SDK 34 打开。构建 debug 包前用 `sh tools/build-apk.sh --init-signing` 初始化测试签名。

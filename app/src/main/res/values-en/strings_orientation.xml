@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="orientation_segments_saved">%1$s\nScreen orientation changed, so the recording was saved in %2$d MP4 segments.</string>
+    <string name="orientation_switching">Orientation changed. Starting the next segment…</string>
+    <string name="orientation_switch_failed">Could not change recording orientation. The previous segment was saved.</string>
+    <string name="orientation_previous_saved">%1$s
+The previous segment is saved and available in Recent recording.</string>
 </resources>

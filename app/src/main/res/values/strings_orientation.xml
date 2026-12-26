@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="orientation_segments_saved">%1$s\n横竖屏变化已自动分段保存，共 %2$d 个 MP4 文件。</string>
+    <string name="orientation_switching">画面方向变化，正在衔接下一段…</string>
+    <string name="orientation_switch_failed">切换录制方向失败，上一段已保存</string>
+    <string name="orientation_previous_saved">%1$s
+上一段录像仍已保存，可从最近录制打开。</string>
 </resources>
