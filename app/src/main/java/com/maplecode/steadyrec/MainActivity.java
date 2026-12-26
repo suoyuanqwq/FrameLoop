@@ -1268,6 +1268,7 @@ public final class MainActivity extends Activity {
         int mode = chosen(rateMode, 0) == 1 ? RecordingConfig.RATE_CBR : RecordingConfig.RATE_VBR;
         int source = audioSource;
         if (source == RecordingConfig.AUDIO_TARGET && PlaybackTarget.verifiedUid(this, audioPackage) < 0) {
+            showPage(1);
             showFeedback(R.string.video_audio_target_required, true);
             pickVideoAudioApp();
             return null;
@@ -1285,6 +1286,9 @@ public final class MainActivity extends Activity {
         setAdvancedOpen(true);
         field.requestFocus();
         field.setError(getString(messageId));
+        field.post(() -> {
+            if (!isDestroyed()) field.requestRectangleOnScreen(new Rect(0, 0, field.getWidth(), field.getHeight()), true);
+        });
         return null;
     }
 
@@ -1353,6 +1357,10 @@ public final class MainActivity extends Activity {
             showFeedback(R.string.config_no_match, true);
             capabilityNote.setText(R.string.config_no_match);
             matchDevice.setVisibility(View.VISIBLE);
+            capabilityNote.post(() -> {
+                if (!isDestroyed()) capabilityNote.requestRectangleOnScreen(
+                        new Rect(0, 0, capabilityNote.getWidth(), capabilityNote.getHeight() + matchDevice.getHeight() + dp(16)), true);
+            });
             return;
         }
         saveValidForm();
@@ -1484,6 +1492,7 @@ public final class MainActivity extends Activity {
         if (formLocked || (!display && Build.VERSION.SDK_INT < 34)) return;
         CaptureScope.setPrefersDisplay(this, display);
         renderCaptureScope();
+        schedulePreview();
     }
 
     private void renderCaptureScope() {
