@@ -44,6 +44,10 @@ public final class ScreenshotService extends Service {
     };
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!FeatureAvailability.SCREENSHOTS) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         if (started) return START_NOT_STICKY;
         if (intent == null || !ACTION_CAPTURE.equals(intent.getAction())
                 || !ScreenshotActivity.claimDispatch(intent.getLongExtra("screenshot_token", 0))) {

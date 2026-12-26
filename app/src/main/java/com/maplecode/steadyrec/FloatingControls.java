@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 /** Two small touchable windows, owned by the opt-in floating-control service. Main thread only. */
 final class FloatingControls {
     private static final String PREFS = "steady_floating", ENABLED = "enabled", X = "x", Y = "y", DOCK = "edge_dock";
-    private static final int BALL_DP = 46, TAB_DP = 22, DOCK_TRIGGER_DP = 22;
+    private static final int BALL_DP = 42, TAB_DP = 20, DOCK_TRIGGER_DP = 20;
     private static final String TAG = "SteadyFloatWindow";
     private static final int RECORDING_RED = 0xffa12e43, PAUSED_AMBER = 0xff64501f;
     private final Context app;
@@ -241,7 +241,7 @@ final class FloatingControls {
             menu.setAccessibilityPaneTitle(AppLanguage.text(R.string.floating_title));
             LinearLayout content = new LinearLayout(windowContext);
             content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(dp(10), dp(10), dp(10), dp(10));
+            content.setPadding(dp(8), dp(8), dp(8), dp(8));
             menu.addView(content, new ScrollView.LayoutParams(-1, -2));
 
             LinearLayout header = new LinearLayout(windowContext);
@@ -250,16 +250,16 @@ final class FloatingControls {
             header.setBackground(rounded(color(R.color.steady_selected), 16, 0));
             menuStatus = new TextView(windowContext);
             menuStatus.setTextColor(color(R.color.steady_accent));
-            menuStatus.setTextSize(15);
+            menuStatus.setTextSize(14);
             menuStatus.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             menuStatus.setAccessibilityHeading(true);
             header.addView(menuStatus, new LinearLayout.LayoutParams(0, -2, 1));
             Button collapse = button("×", R.color.steady_selected, R.color.steady_accent);
             collapse.setPadding(0, 0, 0, 0);
-            collapse.setTextSize(24);
+            collapse.setTextSize(22);
             collapse.setContentDescription(AppLanguage.text(R.string.floating_collapse));
             collapse.setOnClickListener(v -> closeMenu());
-            header.addView(collapse, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            header.addView(collapse, new LinearLayout.LayoutParams(dp(42), dp(42)));
             content.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
             menuActions = new LinearLayout(windowContext);
@@ -291,12 +291,14 @@ final class FloatingControls {
             stopLayout.topMargin = dp(6);
             menuActions.addView(menuStop, stopLayout);
 
-            Button capture = button(AppLanguage.text(R.string.screenshot_action), R.color.steady_selected,
-                    R.color.steady_accent);
-            capture.setOnClickListener(v -> { closeMenu(); screenshot.run(); });
-            LinearLayout.LayoutParams captureLayout = new LinearLayout.LayoutParams(-1, -2);
-            captureLayout.topMargin = dp(8);
-            content.addView(capture, captureLayout);
+            if (FeatureAvailability.SCREENSHOTS) {
+                Button capture = button(AppLanguage.text(R.string.screenshot_action), R.color.steady_selected,
+                        R.color.steady_accent);
+                capture.setOnClickListener(v -> { closeMenu(); screenshot.run(); });
+                LinearLayout.LayoutParams captureLayout = new LinearLayout.LayoutParams(-1, -2);
+                captureLayout.topMargin = dp(8);
+                content.addView(capture, captureLayout);
+            }
 
             LinearLayout exitRow = new LinearLayout(windowContext);
             exitRow.setGravity(Gravity.END);
@@ -319,7 +321,7 @@ final class FloatingControls {
             content.addView(exitRow, exitLayout);
             refreshMenu();
 
-            int width = Math.min(dp(218), Math.max(1, safe.width()));
+            int width = Math.min(dp(202), Math.max(1, safe.width()));
             menuParams = layout(width, measureMenuHeight(width), "SteadyRec floating menu");
             placeMenu(menuParams);
             windows.addView(menu, menuParams);
@@ -389,6 +391,7 @@ final class FloatingControls {
         menuStop.setVisibility(canStop ? View.VISIBLE : View.GONE);
         main.removeCallbacks(tick);
         updateClock();
+        resizeMenu();
     }
 
     private void updateClock() {
@@ -410,7 +413,7 @@ final class FloatingControls {
                 : String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
         menuStatus.setText(AppLanguage.text(paused ? R.string.floating_paused_time : R.string.floating_recording_time, time));
         if (!paused) main.postDelayed(tick, 1000 - ms % 1000);
-        resizeMenu();
+        // A timer update changes only the text, not row visibility or control size.
     }
 
     private void closeMenu() {
@@ -537,14 +540,14 @@ final class FloatingControls {
         b.setHorizontallyScrolling(false);
         b.setBackgroundTintList(null);
         b.setAllCaps(false);
-        b.setTextSize(14);
+        b.setTextSize(13);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         int[] disabled = {-android.R.attr.state_enabled};
         b.setTextColor(new ColorStateList(new int[][] {disabled, new int[0]},
                 new int[] {color(R.color.steady_on_button_disabled), color(foreground)}));
-        b.setPadding(dp(8), dp(6), dp(8), dp(6));
-        b.setMinHeight(dp(48));
-        b.setMinimumHeight(dp(48));
+        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        b.setMinHeight(dp(42));
+        b.setMinimumHeight(dp(42));
         b.setMinWidth(0);
         b.setMinimumWidth(0);
         b.setStateListAnimator(null);

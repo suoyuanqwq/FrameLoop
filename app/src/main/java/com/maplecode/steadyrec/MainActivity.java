@@ -175,6 +175,7 @@ public final class MainActivity extends Activity {
         FloatingControlService.removeListener(floatingListener);
         handler.removeCallbacks(ticker);
         handler.removeCallbacks(previewTask);
+        previewGeneration++;
         super.onStop();
     }
 
@@ -990,11 +991,13 @@ public final class MainActivity extends Activity {
     private void schedulePreview() {
         handler.removeCallbacks(previewTask);
         previewGeneration++;
-        if (!isDestroyed() && !capabilities.isShutdown()) handler.postDelayed(previewTask, 250);
+        if (listening && !RecordingService.state().busy() && !isDestroyed() && !capabilities.isShutdown()) {
+            handler.postDelayed(previewTask, 300);
+        }
     }
 
     private void previewDevice() {
-        if (isDestroyed() || capabilities.isShutdown() || capabilityNote == null) return;
+        if (!listening || RecordingService.state().busy() || isDestroyed() || capabilities.isShutdown() || capabilityNote == null) return;
         RecordingConfig request = videoRequest(adaptive.isChecked());
         if (request != null) request = orientedPreview(request);
         final int generation = previewGeneration;
@@ -1012,7 +1015,7 @@ public final class MainActivity extends Activity {
             catch (RuntimeException unavailable) { actual = null; }
             final RecordingConfig result = actual;
             handler.post(() -> {
-                if (isDestroyed() || generation != previewGeneration) return;
+                if (!listening || isDestroyed() || RecordingService.state().busy() || generation != previewGeneration) return;
                 if (result == null) {
                     capabilityNote.setText(R.string.config_no_match);
                     capabilityNote.setTextColor(getColor(R.color.steady_danger));

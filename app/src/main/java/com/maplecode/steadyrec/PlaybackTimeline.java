@@ -75,7 +75,14 @@ final class PlaybackTimeline {
             } else {
                 int count = Math.min(pendingFrames, chunkFrames - filledFrames);
                 int bytes = count * bytesPerFrame;
-                for (int i = 0; i < bytes; i++) output.put(pending.get(pendingOffset + i));
+                int position = pending.position(), limit = pending.limit();
+                pending.clear();
+                pending.limit(pendingOffset + bytes);
+                pending.position(pendingOffset);
+                output.put(pending);
+                pending.clear();
+                pending.limit(limit);
+                pending.position(position);
                 pendingOffset += bytes;
                 pendingFrames -= count;
                 pendingFrame += count;
@@ -102,6 +109,8 @@ final class PlaybackTimeline {
     }
 
     private void silence(ByteBuffer output, int frames) {
-        for (int i = 0; i < frames * bytesPerFrame; i++) output.put((byte) 0);
+        int bytes = frames * bytesPerFrame;
+        while (bytes >= Long.BYTES) { output.putLong(0L); bytes -= Long.BYTES; }
+        while (bytes-- > 0) output.put((byte) 0);
     }
 }

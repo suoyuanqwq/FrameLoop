@@ -403,7 +403,7 @@ final class RecordingSession implements Runnable {
             }
             long now = nowUs();
             if (!inputEnded && screenshotReader == null && !screenshotRequested) handlePause(now);
-            if (!inputEnded) handleScreenshot(now);
+            if (FeatureAvailability.SCREENSHOTS && !inputEnded) handleScreenshot(now);
             if (!inputEnded && !control.stopped() && screenshotReader == null && !screenshotRequested && !cuts.paused() && orientationFlipPending(now)) {
                 handoff = true;
                 finishInput();

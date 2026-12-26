@@ -22,7 +22,7 @@ public final class ScreenshotActivity extends Activity {
     private boolean resumed;
 
     static void launch(Context context) {
-        if (!ScreenshotCoordinator.busy()) return;
+        if (!FeatureAvailability.SCREENSHOTS || !ScreenshotCoordinator.busy()) return;
         if (RecordingService.state().busy() || AppAudioService.busy()) {
             ScreenshotCoordinator.finish(context, R.string.screenshot_wait);
             return;
