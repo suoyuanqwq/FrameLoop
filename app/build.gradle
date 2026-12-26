@@ -20,8 +20,8 @@ android {
         applicationId 'com.maplecode.steadyrec'
         minSdk 29
         targetSdk 34
-        versionCode 18
-        versionName '1.9.5'
+        versionCode 19
+        versionName '1.10.0'
     }
 
     compileOptions {

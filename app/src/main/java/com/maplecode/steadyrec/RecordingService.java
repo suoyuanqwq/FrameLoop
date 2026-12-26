@@ -44,6 +44,10 @@ public final class RecordingService extends Service implements RecordingSession.
     private Uri lastSegmentUri;
 
     static RecorderState state() { return current; }
+    static boolean captureScreenshot() {
+        if (active == null || (current.phase != RecorderState.Phase.RECORDING && current.phase != RecorderState.Phase.PAUSED)) return false;
+        return active.requestScreenshot();
+    }
 
     static Intent stopIntent(Context c, int source) {
         return new Intent(c, RecordingService.class).setAction(ACTION_STOP)
@@ -98,6 +102,7 @@ public final class RecordingService extends Service implements RecordingSession.
             return START_NOT_STICKY;
         }
         try {
+            if (ScreenshotCoordinator.busy()) throw new IllegalArgumentException(AppLanguage.text(R.string.screenshot_wait));
             RecordingConfig config = RecordingConfig.from(intent);
             int result = intent.getIntExtra(EXTRA_RESULT, Activity.RESULT_CANCELED);
             Intent grant = grantFrom(intent);

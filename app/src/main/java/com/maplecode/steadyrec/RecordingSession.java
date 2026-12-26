@@ -2,6 +2,10 @@ package com.maplecode.steadyrec;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.PixelFormat;
+import android.media.Image;
+import android.media.ImageReader;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
 import android.net.Uri;
@@ -48,6 +52,9 @@ final class RecordingSession implements Runnable {
     private final PauseTimeline cuts = new PauseTimeline();
     private long resumeRawUs = -1L, resumeDeadlineUs, nextSyncUs;
     private boolean surfaceDetached;
+    private volatile boolean screenshotRequested;
+    private ImageReader screenshotReader;
+    private long screenshotDeadline;
     private boolean handoff;
     private long handoffGuardUntilUs;
     private final OrientationStability orientationChange = new OrientationStability();
@@ -111,6 +118,13 @@ final class RecordingSession implements Runnable {
     }
 
     void requestPause(boolean pause) { control.requestPause(pause, nowUs()); }
+
+    boolean requestScreenshot() {
+        if (control.stopped() || screenshotRequested) return false;
+        screenshotRequested = true;
+        LockSupport.unpark(thread);
+        return true;
+    }
 
     @Override public void run() {
         Exception failure = null;
@@ -388,8 +402,9 @@ final class RecordingSession implements Runnable {
                 deadline = nowUs() + DRAIN_US;
             }
             long now = nowUs();
-            if (!inputEnded) handlePause(now);
-            if (!inputEnded && !control.stopped() && !cuts.paused() && orientationFlipPending(now)) {
+            if (!inputEnded && screenshotReader == null && !screenshotRequested) handlePause(now);
+            if (!inputEnded) handleScreenshot(now);
+            if (!inputEnded && !control.stopped() && screenshotReader == null && !screenshotRequested && !cuts.paused() && orientationFlipPending(now)) {
                 handoff = true;
                 finishInput();
                 deadline = nowUs() + DRAIN_US;
@@ -556,6 +571,55 @@ final class RecordingSession implements Runnable {
         return orientationChange.changed(video.config.width, video.config.height, cw, ch, now);
     }
 
+    /** Temporarily route the existing virtual display, never request another projection. */
+    private void handleScreenshot(long now) {
+        if (!screenshotRequested) return;
+        if (!ScreenshotCoordinator.busy()) { restoreScreenshotSurface(); return; }
+        try {
+            if (screenshotReader == null) {
+                screenshotReader = ImageReader.newInstance(video.config.width, video.config.height,
+                        PixelFormat.RGBA_8888, 2);
+                capture.setSurface(screenshotReader.getSurface());
+                screenshotDeadline = now + 1_500_000L;
+                return;
+            }
+            Image image = screenshotReader.acquireLatestImage();
+            if (image != null) {
+                Bitmap bitmap;
+                try { bitmap = FrameImage.fromImage(image); }
+                finally { image.close(); }
+                restoreScreenshotSurface();
+                new Thread(() -> {
+                    try { ScreenshotCoordinator.finish(app, ScreenshotOutput.save(app, bitmap)); }
+                    catch (Exception | OutOfMemoryError error) {
+                        Log.w(TAG, "Screenshot save failed", error);
+                        ScreenshotCoordinator.finish(app, R.string.screenshot_failed);
+                    } finally { bitmap.recycle(); }
+                }, "FrameLoop-save-screenshot").start();
+            } else if (now >= screenshotDeadline) {
+                restoreScreenshotSurface();
+                ScreenshotCoordinator.finish(app, R.string.screenshot_failed);
+            }
+        } catch (Exception | OutOfMemoryError error) {
+            Log.w(TAG, "Screenshot capture failed", error);
+            restoreScreenshotSurface();
+            ScreenshotCoordinator.finish(app, R.string.screenshot_failed);
+        }
+    }
+
+    private void restoreScreenshotSurface() {
+        boolean hadRequest = screenshotRequested;
+        if (screenshotReader != null) {
+            try {
+                capture.setSurface(cuts.paused() && resumeRawUs < 0 ? null : video.surface);
+                if (!cuts.paused()) requestSyncFrame();
+            } catch (RuntimeException error) { Log.w(TAG, "Screenshot surface restoration failed", error); }
+            try { screenshotReader.close(); } catch (RuntimeException ignored) {}
+            screenshotReader = null;
+        }
+        if (hadRequest) screenshotRequested = false;
+    }
+
     private void handlePause(long now) {
         RecordingControl.Pause change = control.takePause();
         if (change != null) {
@@ -628,6 +692,10 @@ final class RecordingSession implements Runnable {
     private void finishInput() {
         if (inputEnded) return;
         inputEnded = true;
+        if (screenshotRequested) {
+            restoreScreenshotSurface();
+            ScreenshotCoordinator.finish(app, R.string.screenshot_failed);
+        }
         RecordingControl.Stop request = control.stop();
         long rawStopUs = timeline == null ? 0 : timeline.sinceStart(request == null ? nowUs() : request.atUs);
         RecordingControl.Pause pendingPause = control.pendingPause();

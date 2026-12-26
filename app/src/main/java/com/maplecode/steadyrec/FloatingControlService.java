@@ -132,7 +132,7 @@ public final class FloatingControlService extends Service {
                 fail(R.string.floating_permission_needed);
                 return START_NOT_STICKY;
             }
-            controls = new FloatingControls(this, this::onMenuStart, this::onMenuPause, this::onMenuStop,
+            controls = new FloatingControls(this, this::onMenuStart, this::onMenuPause, this::onMenuStop, this::onScreenshot,
                     this::close, this::onWindowFailed);
             controls.setState(RecordingService.state(), false);
             if (!hideForConsent() && !controls.show()) {
@@ -214,7 +214,7 @@ public final class FloatingControlService extends Service {
         return false;
     }
 
-    private static boolean hideForConsent() { return homeConsent || FloatingCaptureActivity.inProgress(); }
+    private static boolean hideForConsent() { return homeConsent || FloatingCaptureActivity.inProgress() || ScreenshotCoordinator.busy(); }
 
     private void syncVisibility() {
         if (!checkPermission() || controls == null) return;
@@ -224,6 +224,22 @@ public final class FloatingControlService extends Service {
 
     private void onWindowFailed() {
         if (checkPermission()) fail(R.string.floating_enable_failed);
+    }
+
+    private void onScreenshot() {
+        if (!checkPermission() || ScreenshotCoordinator.busy()) return;
+        if (AppAudioService.busy() || (RecordingService.state().busy() && !RecordingService.state().canStop())) {
+            toast(R.string.screenshot_wait);
+            return;
+        }
+        if (!ScreenshotCoordinator.begin(this)) return;
+        // Let the compositor remove both windows before collecting pixels.
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!ScreenshotCoordinator.busy()) return;
+            if (RecordingService.state().busy()) {
+                if (!RecordingService.captureScreenshot()) ScreenshotCoordinator.finish(this, R.string.screenshot_wait);
+            } else ScreenshotActivity.launch(this);
+        }, 1200L);
     }
 
     private void onMenuStart() {

@@ -13,7 +13,15 @@
 
 ## 主要功能
 
-两页式「录制 / 参数」界面 · 可搜索应用列表 · 常驻悬浮球与贴边收起 · 麦克风与应用声音混录 · 单应用 M4A 录音 · 自定义保存目录 · 简体中文 / English。
+两页式「录制 / 参数」界面 · 可搜索应用列表 · 常驻悬浮球与贴边收起 · 麦克风与应用声音混录 · 悬浮菜单截图 · 自定义保存目录 · 简体中文 / English。
+
+## 悬浮菜单
+
+悬浮球采用摄像机图形。菜单保留开始、暂停/继续、停止保存，并新增截图。关闭悬浮球位于底部的小入口，不与停止录制混在一起。
+
+截图会先隐藏 FrameLoop 悬浮控件约 1.2 秒，获取画面后恢复。未录制时截图需要 Android 授权；录制中直接复用本次授权，不再次弹窗，但会短暂把画面输出切到截图缓冲，视频可能有短暂画面停留。截图保存为 PNG，默认 `Pictures/FrameLoop`；选择自定义目录时导出一份，图库仍保留备份。系统保护内容仍不可截图。
+
+独立录音入口已从首页移除；录制游戏视频与指定应用声音、双音源混录不受影响。
 
 ## 使用说明
 
@@ -35,6 +43,7 @@ sh tools/test-playback.sh
 sh tools/test-lifecycle.sh
 sh tools/test-output.sh
 sh tools/test-picker.sh
+sh tools/test-screenshot.sh
 sh tools/test-encoder.sh
 python3 tools/test-locales.py
 sh tools/build-apk.sh

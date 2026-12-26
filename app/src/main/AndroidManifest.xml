@@ -40,6 +40,10 @@
             android:theme="@style/FloatingCaptureTheme" />
         <activity android:name=".AppAudioActivity" android:exported="false" />
         <activity android:name=".CreditsActivity" android:exported="false" />
+        <activity android:name=".ScreenshotActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="com.maplecode.steadyrec.screenshot"
+            android:theme="@style/FloatingCaptureTheme" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <service android:name=".ScreenshotService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service android:name=".AppAudioService" android:exported="false"
             android:foregroundServiceType="mediaProjection" />
         <service

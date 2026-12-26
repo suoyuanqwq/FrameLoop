@@ -95,7 +95,7 @@ public final class MainActivity extends Activity {
     private boolean waitingOverlay, suppressingFloating;
     private TextView qualityValue, dimensionsNote, geometryNote, storageNote, bitrateNote, soundNote;
     private TextView statusTitle, statusMessage, statusDetail, elapsed, feedback;
-    private Button primary, notificationButton, galleryLocation, folderLocation, appAudioButton;
+    private Button primary, notificationButton, galleryLocation, folderLocation;
     private TextView saveLocationNote, capabilityNote;
     private Button detailsToggle;
     private boolean showDetails;
@@ -494,14 +494,6 @@ public final class MainActivity extends Activity {
         notificationButton = secondaryButton(R.string.allow_notifications);
         notificationButton.setOnClickListener(v -> requestNotifications());
         add(notificationCard, notificationButton, 4);
-        settings = recordingPage;
-        LinearLayout audioEntry = card(R.color.steady_surface);
-        appAudioButton = choiceButton();
-        appAudioButton.setText(R.string.app_audio_title);
-        appAudioButton.setOnClickListener(v -> startActivity(new Intent(this, AppAudioActivity.class)));
-        add(audioEntry, appAudioButton, 0);
-        add(audioEntry, note(R.string.video_and_audio_only_difference), 6);
-
         settings = parametersPage;
         LinearLayout language = section(R.string.language_title);
         LinearLayout languages = row();
@@ -1339,6 +1331,10 @@ public final class MainActivity extends Activity {
     }
 
     private void onPrimaryClick() {
+        if (ScreenshotCoordinator.busy() && !RecordingService.state().busy()) {
+            showFeedback(R.string.screenshot_wait, false);
+            return;
+        }
         onRecorderState(RecordingService.state());
         if (request != REQ_NONE || command != CMD_NONE) return;
         showFeedback(0, false);
@@ -1642,7 +1638,6 @@ public final class MainActivity extends Activity {
         formLocked = busy || command != CMD_NONE || waiting || waitingOverlay;
         renderSaveLocation();
         renderCaptureScope();
-        appAudioButton.setEnabled(!waiting && !waitingOverlay && command == CMD_NONE);
         chinese.setEnabled(!formLocked);
         english.setEnabled(!formLocked);
         chinese.setSelected(AppLanguage.CHINESE.equals(uiLanguage));

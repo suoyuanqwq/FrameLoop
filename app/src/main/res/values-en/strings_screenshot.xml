@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screenshot_action">Screenshot</string>
+    <string name="screenshot_wait">A capture is already in progress. Please wait.</string>
+    <string name="screenshot_failed">Screenshot failed. Please try again.</string>
+    <string name="screenshot_title">FrameLoop screenshot</string>
+    <string name="screenshot_consent">Allow this screenshot in the system prompt. Each screenshot needs fresh permission.</string>
+    <string name="screenshot_capturing">Capturing a silent screenshot…</string>
+    <string name="screenshot_start_failed">Could not start the screenshot. Please try again with fresh permission.</string>
+    <string name="screenshot_cancelled">Screenshot cancelled.</string>
+    <string name="screenshot_timeout">Screenshot timed out. Please try again with fresh permission.</string>
+    <string name="screenshot_interrupted">Screenshot interrupted. Please try again.</string>
+    <string name="screenshot_capture_failed">Could not capture an image. Please try again.</string>
+    <string name="screenshot_save_failed">Could not save the screenshot. Check available storage and try again.</string>
+    <string name="screenshot_saved_gallery">Screenshot saved to gallery: Pictures/FrameLoop.</string>
+    <string name="screenshot_saved_custom">Screenshot exported to the custom folder. A gallery copy is also retained.</string>
+    <string name="screenshot_saved_fallback">Could not export to the custom folder. Screenshot retained in gallery: Pictures/FrameLoop.</string>
+</resources>

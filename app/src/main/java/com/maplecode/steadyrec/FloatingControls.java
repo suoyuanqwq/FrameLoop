@@ -45,7 +45,7 @@ final class FloatingControls {
     private static final int RECORDING_RED = 0xffa12e43, PAUSED_AMBER = 0xff64501f;
     private final Context app;
     private final SharedPreferences prefs;
-    private final Runnable start, stop, close, windowFailed;
+    private final Runnable start, stop, screenshot, close, windowFailed;
     private final Consumer<Boolean> setPaused;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::updateClock;
@@ -70,13 +70,14 @@ final class FloatingControls {
     static void setEnabled(Context c, boolean value) { prefs(c).edit().putBoolean(ENABLED, value).apply(); }
     static boolean permitted(Context c) { return Settings.canDrawOverlays(c); }
 
-    FloatingControls(Context context, Runnable start, Consumer<Boolean> setPaused, Runnable stop,
+    FloatingControls(Context context, Runnable start, Consumer<Boolean> setPaused, Runnable stop, Runnable screenshot,
             Runnable close, Runnable windowFailed) {
         app = context.getApplicationContext();
         prefs = prefs(app);
         this.start = start;
         this.setPaused = setPaused;
         this.stop = stop;
+        this.screenshot = screenshot;
         this.close = close;
         this.windowFailed = windowFailed;
     }
@@ -290,13 +291,32 @@ final class FloatingControls {
             stopLayout.topMargin = dp(6);
             menuActions.addView(menuStop, stopLayout);
 
-            Button shut = button(AppLanguage.text(R.string.floating_close), R.color.steady_control,
-                    R.color.steady_text);
-            shut.setContentDescription(AppLanguage.text(R.string.floating_close) + ", " + AppLanguage.text(R.string.floating_close_hint));
+            Button capture = button(AppLanguage.text(R.string.screenshot_action), R.color.steady_selected,
+                    R.color.steady_accent);
+            capture.setOnClickListener(v -> { closeMenu(); screenshot.run(); });
+            LinearLayout.LayoutParams captureLayout = new LinearLayout.LayoutParams(-1, -2);
+            captureLayout.topMargin = dp(8);
+            content.addView(capture, captureLayout);
+
+            LinearLayout exitRow = new LinearLayout(windowContext);
+            exitRow.setGravity(Gravity.END);
+            TextView shut = new TextView(windowContext);
+            shut.setText(AppLanguage.text(R.string.floating_close));
+            shut.setTextSize(12);
+            shut.setTextColor(color(R.color.steady_muted));
+            shut.setGravity(Gravity.CENTER);
+            shut.setPadding(dp(12), dp(8), dp(12), dp(8));
+            shut.setMinHeight(dp(40));
+            shut.setClickable(true);
+            shut.setFocusable(true);
+            shut.setContentDescription(AppLanguage.text(R.string.floating_close_hint));
+            shut.setBackground(new RippleDrawable(ColorStateList.valueOf(color(R.color.steady_ripple)),
+                    rounded(color(R.color.steady_control), 12, 0), null));
             shut.setOnClickListener(v -> close.run());
-            LinearLayout.LayoutParams shutLayout = new LinearLayout.LayoutParams(-1, -2);
-            shutLayout.topMargin = dp(8);
-            content.addView(shut, shutLayout);
+            exitRow.addView(shut, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams exitLayout = new LinearLayout.LayoutParams(-1, -2);
+            exitLayout.topMargin = dp(10);
+            content.addView(exitRow, exitLayout);
             refreshMenu();
 
             int width = Math.min(dp(218), Math.max(1, safe.width()));
@@ -554,6 +574,7 @@ final class FloatingControls {
     private final class Ball extends Button {
         private final Paint icon = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int iconColor;
+        private final android.graphics.Path lens = new android.graphics.Path();
 
         Ball(Context context) {
             super(context);
@@ -582,20 +603,24 @@ final class FloatingControls {
             c.scale(size / 52f, size / 52f);
             icon.setColor(iconColor);
             icon.setStyle(Paint.Style.STROKE);
-            icon.setStrokeWidth(2.1f);
-            c.drawCircle(26, 26, 11, icon);
+            icon.setStrokeWidth(2f);
+            icon.setStrokeJoin(Paint.Join.ROUND);
+            c.drawRoundRect(11f, 17f, 31f, 36f, 4f, 4f, icon);
+            lens.reset();
+            lens.moveTo(32f, 23f);
+            lens.lineTo(40f, 18.5f);
+            lens.lineTo(40f, 34.5f);
+            lens.lineTo(32f, 30f);
+            lens.close();
+            c.drawPath(lens, icon);
             icon.setStyle(Paint.Style.FILL);
             RecorderState.Phase phase = phase();
-            if (phase == RecorderState.Phase.RECORDING) {
-                c.drawRoundRect(21.8f, 21.8f, 30.2f, 30.2f, 1.5f, 1.5f, icon);
-            } else if (phase == RecorderState.Phase.PAUSED) {
-                c.drawRoundRect(21.8f, 21.8f, 24.8f, 30.2f, 1f, 1f, icon);
-                c.drawRoundRect(27.2f, 21.8f, 30.2f, 30.2f, 1f, 1f, icon);
+            if (phase == RecorderState.Phase.PAUSED) {
+                c.drawRoundRect(17f, 23f, 19.5f, 30f, 0.8f, 0.8f, icon);
+                c.drawRoundRect(23f, 23f, 25.5f, 30f, 0.8f, 0.8f, icon);
             } else if (transitioning(phase)) {
-                for (int x = 21; x <= 31; x += 5) c.drawCircle(x, 26, 1.45f, icon);
-            } else {
-                c.drawCircle(26, 26, 4.2f, icon);
-            }
+                for (int x = 17; x <= 25; x += 4) c.drawCircle(x, 26.5f, 1.2f, icon);
+            } else c.drawCircle(21f, 26.5f, phase == RecorderState.Phase.RECORDING ? 3.5f : 2.5f, icon);
             c.restoreToCount(save);
         }
     }
