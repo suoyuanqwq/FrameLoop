@@ -39,13 +39,13 @@
     <string name="advanced_collapse">Video settings −</string>
     <string name="advanced_note">Resolution, frame rate, bitrate, codec, and compatibility</string>
     <string name="bitrate_label">Video bitrate (Mbps)</string>
-    <string name="bitrate_hint">0.5–160.0</string>
+    <string name="bitrate_hint">0.5–160.0 (suggested ≤12)</string>
     <string name="bitrate_economy">Low</string>
     <string name="bitrate_recommended">Best fit</string>
     <string name="bitrate_high">High</string>
     <string name="bitrate_amount">%1$s Mbps</string>
     <string name="bitrate_placeholder">—</string>
-    <string name="bitrate_note">Suggestions depend on resolution, frame rate, and codec. Tap one to apply it.</string>
+    <string name="bitrate_note">Suggestions use phone-friendly bitrates up to 12 Mbps. You can type a higher value (0.5–160 Mbps).</string>
     <string name="bitrate_note_unavailable">Enter a valid width, height, and frame rate to see suggestions.</string>
     <string name="storage_estimate">About %1$s MB/min (video only)</string>
     <string name="storage_unavailable">Enter a valid video bitrate to estimate file size.</string>
@@ -166,4 +166,5 @@
     <string name="capture_scope_app_note">In the Android prompt, choose a single app, then select the app or game. The floating button stays out of the recording.</string>
     <string name="capture_scope_screen_note">Records the full screen. The floating button may appear in the video.</string>
     <string name="capture_scope_legacy">Single-app recording requires Android 14 or later. This device can only record its full screen.</string>
+    <string name="bitrate_migrated">Old high suggested bitrates were adjusted to phone-friendly values. You can still edit them in Settings.</string>
 </resources>

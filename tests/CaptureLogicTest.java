@@ -129,10 +129,13 @@ public final class CaptureLogicTest {
         int[] motion = QualityPresets.bitrateTenths(1920, 1080, 60, false);
         int[] hevc = QualityPresets.bitrateTenths(1920, 1080, 30, true);
         int[] hd = QualityPresets.bitrateTenths(1280, 720, 30, false);
-        check(normal[0] == 60 && normal[1] == 100 && normal[2] == 150, "1080p30 baseline tiers");
-        check(motion[0] == 90 && motion[1] == 160 && motion[2] == 240, "1080p60 tiers");
+        check(normal[0] == 30 && normal[1] == 50 && normal[2] == 80, "1080p30 mobile tiers");
+        check(motion[0] == 50 && motion[1] == 80 && motion[2] == 120, "1080p60 mobile tiers");
         for (int i = 0; i < 3; i++) check(hevc[i] < normal[i] && hd[i] < normal[i], "resolution and codec effect");
-        check(QualityPresets.bitrateTenths(7680, 7680, 120, false)[2] <= 1600, "tier exceeds bitrate cap");
+        check(QualityPresets.bitrateTenths(7680, 7680, 120, false)[2] <= 1200, "tier exceeds mobile suggestion cap");
+        check(QualityPresets.migrateLegacyBitrateTenths(240, 1920, 1080, 60, false) == 120, "legacy high recommendation migrates to 12 Mbps");
+        check(QualityPresets.migrateLegacyBitrateTenths(100, 1920, 1080, 30, false) == 50, "legacy balanced recommendation migrates to 5 Mbps");
+        check(QualityPresets.migrateLegacyBitrateTenths(200, 1920, 1080, 30, false) == 200, "manual 20 Mbps value is not overwritten");
     }
 
     private static void floatingPlacement() {

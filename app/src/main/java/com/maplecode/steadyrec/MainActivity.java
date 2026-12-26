@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
     private static final String CODEC = "codec", RATE = "rate", AUDIO = "audio", ADAPTIVE = "adaptive";
     private static final String AUDIO_PACKAGE = "video_audio_package";
     private static final int AUDIO_MODE_COUNT = RecordingConfig.AUDIO_TARGET + 1;
-    private static final String FPS_CUSTOM = "fpsCustom";
+    private static final String FPS_CUSTOM = "fpsCustom", BITRATE_SCHEME = "bitrateScheme";
     private static final int PRESET_NATIVE = QualityPresets.NATIVE, PRESET_1080 = QualityPresets.P1080,
             PRESET_CUSTOM = QualityPresets.CUSTOM;
     private static final int MIN_DIMENSION = RecordingConfig.MIN_DIMENSION, MAX_DIMENSION = RecordingConfig.MAX_DIMENSION;
@@ -115,7 +115,7 @@ public final class MainActivity extends Activity {
     private long commandDeadline;
     private Uri lastUri;
     private int feedbackId;
-    private boolean feedbackError;
+    private boolean feedbackError, bitrateMigrated;
 
     @Override protected void attachBaseContext(Context base) {
         super.attachBaseContext(AppLanguage.wrap(base));
@@ -131,6 +131,10 @@ public final class MainActivity extends Activity {
         buildUi(draft == null ? loadForm() : draft);
         bindForm();
         refreshEstimates();
+        if (bitrateMigrated && feedbackId == 0) {
+            feedbackId = R.string.bitrate_migrated;
+            bitrateMigrated = false;
+        }
         renderFeedback();
         renderState();
     }
@@ -818,17 +822,33 @@ public final class MainActivity extends Activity {
         int preset = index(prefs.getInt(PRESET, PRESET_1080), PRESET_CUSTOM + 1, PRESET_1080);
         form.putInt(PRESET, preset);
         int[] base = presetSize(preset == PRESET_CUSTOM ? PRESET_1080 : preset);
-        form.putString(WIDTH, prefs.getString(WIDTH, Integer.toString(base[0])));
-        form.putString(HEIGHT, prefs.getString(HEIGHT, Integer.toString(base[1])));
         String savedFps = prefs.getString(FPS, "30");
         int parsedFps = boundedInt(savedFps, 1, 120);
-        form.putString(FPS, savedFps);
         form.putBoolean(FPS_CUSTOM, prefs.getBoolean(FPS_CUSTOM, parsedFps != 30 && parsedFps != 60));
+        String widthText = prefs.getString(WIDTH, Integer.toString(base[0]));
+        String heightText = prefs.getString(HEIGHT, Integer.toString(base[1]));
+        form.putString(FPS, savedFps);
+        form.putString(WIDTH, widthText);
+        form.putString(HEIGHT, heightText);
         String savedBitrate = prefs.getString(BITRATE, null);
+        int storedTenths = bitrateTenths(savedBitrate == null ? "" : savedBitrate);
+        if (savedBitrate != null && storedTenths >= 0) {
+            int savedWidth = boundedInt(widthText, 1, Integer.MAX_VALUE);
+            int savedHeight = boundedInt(heightText, 1, Integer.MAX_VALUE);
+            int savedFpsValue = boundedInt(savedFps, 1, 120);
+            boolean savedHevc = index(prefs.getInt(CODEC, 0), 2, 0) == 1;
+            if (savedWidth >= 0 && savedHeight >= 0 && savedFpsValue > 0) {
+                int migrated = migrateSavedBitrate(prefs, savedWidth, savedHeight, savedFpsValue, savedHevc);
+                if (migrated >= 0 && migrated != storedTenths) {
+                    savedBitrate = formatBitrate(migrated);
+                    bitrateMigrated = true;
+                }
+            }
+        }
         if (savedBitrate == null) {
             int[] balancedSize = presetSize(PRESET_1080);
             savedBitrate = validSize(balancedSize) ? formatBitrate(QualityPresets.bitrateTenths(
-                    balancedSize[0], balancedSize[1], 30, false)[QualityPresets.RECOMMENDED]) : "10";
+                    balancedSize[0], balancedSize[1], 30, false)[QualityPresets.RECOMMENDED]) : "5";
         }
         form.putString(BITRATE, savedBitrate);
         form.putString(KEY, prefs.getString(KEY, "2"));
@@ -1244,13 +1264,26 @@ public final class MainActivity extends Activity {
         int fps = boundedInt(prefs.getString(FPS, "30"), 1, 120);
         if (fps < 1) fps = 30;
         boolean hevc = prefs.getInt(CODEC, 0) == 1;
-        int rate = bitrateTenths(prefs.getString(BITRATE, ""));
+        int rate = migrateSavedBitrate(prefs, size[0], size[1], fps, hevc);
         if (rate < 0) rate = QualityPresets.bitrateTenths(size[0], size[1], fps, hevc)[QualityPresets.RECOMMENDED];
         int interval = boundedInt(prefs.getString(KEY, "2"), 1, 10);
         return new RecordingConfig(size[0], size[1], fps, rate * 100_000,
                 hevc ? RecordingConfig.HEVC : RecordingConfig.AVC, index(prefs.getInt(RATE, 0), 2, 0),
                 interval < 1 ? 2 : interval, index(prefs.getInt(AUDIO, 0), AUDIO_MODE_COUNT, 0),
                 prefs.getBoolean(ADAPTIVE, true), prefs.getString(AUDIO_PACKAGE, null));
+    }
+
+    /** Apply the phone-bitrate scheme once to old suggested values, never to arbitrary manual values. */
+    private static int migrateSavedBitrate(SharedPreferences preferences, int width, int height, int fps, boolean hevc) {
+        String raw = preferences.getString(BITRATE, null);
+        int saved = bitrateTenths(raw == null ? "" : raw);
+        if (saved < 0) return -1;
+        if (preferences.getInt(BITRATE_SCHEME, 1) >= 2) return saved;
+        int next = QualityPresets.migrateLegacyBitrateTenths(saved, width, height, fps, hevc);
+        SharedPreferences.Editor edit = preferences.edit().putInt(BITRATE_SCHEME, 2);
+        if (next != saved) edit.putString(BITRATE, formatBitrate(next));
+        edit.apply();
+        return next;
     }
 
     private RecordingConfig validateForm() {

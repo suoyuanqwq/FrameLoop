@@ -39,13 +39,13 @@
     <string name="advanced_collapse">自定义画质与编码　−</string>
     <string name="advanced_note">分辨率、帧率、码率、编码与兼容模式</string>
     <string name="bitrate_label">视频码率（Mbps）</string>
-    <string name="bitrate_hint">0.5–160.0</string>
+    <string name="bitrate_hint">0.5–160.0（推荐 ≤12）</string>
     <string name="bitrate_economy">省空间</string>
     <string name="bitrate_recommended">推荐</string>
     <string name="bitrate_high">高清</string>
     <string name="bitrate_amount">%1$s Mbps</string>
     <string name="bitrate_placeholder">—</string>
-    <string name="bitrate_note">建议值随分辨率、帧率和编码变化，仅在点击时套用。</string>
+    <string name="bitrate_note">建议值按手机常用码率估算，最高 12 Mbps；可手动输入更高（0.5–160 Mbps）。</string>
     <string name="bitrate_note_unavailable">填写有效的宽高和帧率后显示建议值。</string>
     <string name="storage_estimate">预计约 %1$s MB/分钟（仅视频）</string>
     <string name="storage_unavailable">输入有效视频码率后显示空间估算。</string>
@@ -166,4 +166,5 @@
     <string name="capture_scope_app_note">在 Android 弹窗选「单个应用」，再点游戏。只录所选应用的画面，FrameLoop 的悬浮球不入镜。</string>
     <string name="capture_scope_screen_note">录制整个屏幕，FrameLoop 的悬浮球也可能入镜。</string>
     <string name="capture_scope_legacy">单应用录制需要 Android 14 或以上，本机仅支持整屏。</string>
+    <string name="bitrate_migrated">旧的高码率推荐值已调整为手机档位，可在参数页手动修改。</string>
 </resources>
